@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proposta Solar</title>
 <style>
+/* Acesso obrigatório: o aplicativo só aparece após autenticação Firebase. */
+body.auth-lock header,body.auth-lock nav,body.auth-lock main,body.auth-lock #prop{display:none!important}
+body.auth-lock #orcSync{display:flex!important}
+body.auth-lock #orcLoginCard{display:block!important;max-width:520px;margin:18px auto}
 :root{--bg:#edf2f8;--card:#fff;--tx:#172433;--mut:#5b6b7c;--ac:#e8a317;--gr:#1f5fa8;--ln:#d8e3f0}
 @media (prefers-color-scheme:dark){:root{--bg:#131a22;--card:#1c2530;--tx:#e6edf5;--mut:#9aa8b8;--ac:#f0a020;--gr:#6fa8e0;--ln:#2f3b4a}}
 *{box-sizing:border-box}
@@ -82,7 +86,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
 @media print{@page{size:A4;margin:0}.pp{box-shadow:none;margin:0;page-break-after:always;break-inside:avoid;height:1118px;min-height:0;max-height:1118px}.pp:last-child{page-break-after:auto}.cv{height:1100px;max-height:1100px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
-<body>
+<body class="auth-lock">
 <header><h1>Proposta de Energia Solar</h1><p>Funciona sem internet. Seus dados ficam salvos neste aparelho.</p></header>
 <nav><button data-t="calc" class="on">Orçamento</button><button data-t="cat">Ajustes e catálogo</button></nav>
 <main>
@@ -271,7 +275,7 @@ function fix(){
  if(!D.m2){D.c=D.c.filter(x=>['PI','MA','CE','BA'].includes(x.uf));DEF.c.forEach(x=>{if(!D.c.some(y=>y.n===x.n&&y.uf===x.uf))D.c.push(cl(x))});D.m2=1}
  D.cfg=Object.assign(cl(DEF.cfg),D.cfg)}
 fix();
-const save=()=>{try{localStorage.setItem('solarcat3',JSON.stringify(D))}catch(e){}};
+const save=()=>{if(!USER)return false;try{localStorage.setItem('solarcat3',JSON.stringify(D));return true}catch(e){return false}};
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
@@ -557,7 +561,7 @@ modo();catalogo();aplicaPadraoRegional(false);
 const ORCK='solarorc1';let CUR=null;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const orcLer=()=>{try{return JSON.parse(localStorage.getItem(ORCK))||[]}catch(e){return[]}};
-const orcGrava=a=>{try{localStorage.setItem(ORCK,JSON.stringify(a));return true}catch(e){alert('Não foi possível salvar (armazenamento cheio ou bloqueado). Exporte um backup.');return false}};
+const orcGrava=a=>{if(!USER){alert('Entre com seu e-mail e senha para salvar orçamentos.');return false}try{localStorage.setItem(ORCK,JSON.stringify(a));return true}catch(e){alert('Não foi possível salvar (armazenamento cheio ou bloqueado). Exporte um backup.');return false}};
 const campos=()=>[...document.querySelectorAll('#calc input[id],#calc select[id]')].filter(e=>!e.id.startsWith('orc')&&e.type!=='file'&&!e.dataset.cfg);
 const snap=()=>({f:Object.fromEntries(campos().map(e=>[e.id,e.value])),m12:[...document.querySelectorAll('.m12i')].map(e=>e.value),ex:cl(EX)});
 function aplica(sn){$('uf').value=sn.f.uf||$('uf').value;fillCid();
@@ -609,18 +613,20 @@ async function fbInit(){if(FB)return FB;if(!fbOK())throw new Error('Abra o app p
  FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
  au.onAuthStateChanged(FB.auth,u=>{USER=u;const adm=ehAdmin();if(adm!==ADM){ADM=adm;aplicaPapel()}try{localStorage.setItem('solaradmin',adm?'1':'0')}catch(e){}uiSync();if(u)aoLogar()});return FB}
 const bar=document.createElement('div');bar.id='orcSync';bar.className='noprint';bar.style.cssText='padding:8px 14px;font-size:.82rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#edf4fc;border-bottom:1px solid #d8e3f0';
-const login=document.createElement('div');login.className='card noprint';login.style.display='none';
-login.innerHTML='<h3 id="orcLogTit">Entrar</h3><div class="grid"><div class="full" id="orcNmBox" style="display:none"><label>Seu nome</label><input id="orcNm" autocomplete="name"></div><div class="full"><label>E-mail</label><input id="orcEm" type="email" autocomplete="username"></div><div class="full"><label>Senha</label><input id="orcPw" type="password" autocomplete="current-password"></div></div><p><button class="btn" id="orcLogBtn" type="button">Entrar</button> <button class="btn sec" id="orcModo" type="button">Não tenho conta</button></p><div class="hint" id="orcLogErr" style="color:#b3261e"></div>';
+const login=document.createElement('div');login.className='card noprint';login.id='orcLoginCard';login.style.display='block';
+login.innerHTML='<h3 id="orcLogTit">Acesso ao sistema</h3><p class="hint">Entre com seu e-mail e senha para acessar o orçamento. Nenhum dado do aplicativo será salvo antes do login.</p><div class="grid"><div class="full" id="orcNmBox" style="display:none"><label>Seu nome</label><input id="orcNm" autocomplete="name"></div><div class="full"><label>E-mail</label><input id="orcEm" type="email" autocomplete="username"></div><div class="full"><label>Senha</label><input id="orcPw" type="password" autocomplete="current-password"></div></div><p><button class="btn" id="orcLogBtn" type="button">Entrar</button> <button class="btn sec" id="orcModo" type="button">Não tenho conta</button></p><div class="hint" id="orcLogErr" style="color:#b3261e"></div>';
 document.querySelector('nav').after(bar);bar.after(login);
 const eqC=document.createElement('div');eqC.className='card noprint';eqC.style.display='none';eqC.innerHTML='<h3>Orçamentos da equipe</h3><p><button class="btn sec" id="orcEqAtu" type="button">Atualizar lista</button></p><div id="orcEqLista"></div>';$('calc').appendChild(eqC);
 const coC=document.createElement('div');coC.className='card noprint';coC.style.display='none';coC.innerHTML='<h3>Equipe e sincronização</h3><h4 style="margin:6px 0">Solicitações de acesso</h4><div id="orcSolLista"></div><p class="hint">O colaborador cria a própria conta pelo link do app e o pedido aparece acima. Você também pode autorizar um e-mail manualmente:</p><div class="grid"><div class="full"><label>E-mail do colaborador</label><input id="orcCoEm" type="email"></div><div class="full"><label>Nome</label><input id="orcCoNm"></div></div><p><button class="btn" id="orcCoAdd" type="button">Autorizar colaborador</button></p><div id="orcCoLista"></div><p><button class="btn" id="orcPub" type="button">Publicar configuração para a equipe</button></p><div class="hint" id="orcPubSt"></div>';$('cat').appendChild(coC);
 function uiSync(msg){const on=navigator.onLine,n=pend().length;
+ document.body.classList.toggle('auth-lock',!USER);
+ login.style.display=USER?'none':'block';
  bar.innerHTML='<span>'+(on?'🟢 Online':'🔴 Offline')+'</span><span>'+(USER?esc(USER.email):(fbOK()?'Sem login':'Login indisponível neste modo (abra pelo endereço https)'))+'</span>'+(n&&!ehAdmin()?'<span>⏳ '+n+' pendente(s)</span>':'')+(ehAdmin()&&SOLN?'<span>🔔 '+SOLN+' solicitação(ões) de acesso</span>':'')+(msg?'<span>'+esc(msg)+'</span>':'')+(fbOK()?(USER?'<button class="btn sec" id="orcSair" type="button">Sair</button>'+(n&&!ehAdmin()?'<button class="btn sec" id="orcSinc" type="button">Sincronizar</button>':''):'<button class="btn sec" id="orcEntrar" type="button">Entrar</button>'):'');
  eqC.style.display=coC.style.display=ehAdmin()?'':'none'}
 bar.onclick=async e=>{const id=e.target.id;if(id==='orcEntrar'){login.style.display='block';$('orcEm').focus()}else if(id==='orcSair'){try{await fbInit();await FB.au.signOut(FB.auth)}catch(x){}USER=null;uiSync()}else if(id==='orcSinc')sincronizar()};
 $('orcModo').onclick=()=>{CRIAR=!CRIAR;$('orcNmBox').style.display=CRIAR?'':'none';$('orcLogTit').textContent=CRIAR?'Criar conta':'Entrar';$('orcLogBtn').textContent=CRIAR?'Criar conta':'Entrar';$('orcModo').textContent=CRIAR?'Já tenho conta':'Não tenho conta';$('orcLogErr').textContent=''};
 $('orcLogBtn').onclick=async()=>{$('orcLogErr').textContent='';const em=$('orcEm').value.trim(),pw=$('orcPw').value;try{await fbInit();
- if(CRIAR){const nm=$('orcNm').value.trim();if(!nm){$('orcLogErr').textContent='Informe seu nome.';return}localStorage.setItem('solarnome',nm);await FB.au.createUserWithEmailAndPassword(FB.auth,em,pw)}
+ if(CRIAR){const nm=$('orcNm').value.trim();if(!nm){$('orcLogErr').textContent='Informe seu nome.';return}await FB.au.createUserWithEmailAndPassword(FB.auth,em,pw);localStorage.setItem('solarnome',nm)}
  else await FB.au.signInWithEmailAndPassword(FB.auth,em,pw);$('orcPw').value='';login.style.display='none'}catch(e){$('orcLogErr').textContent=errMsg(e)}};
 async function pedirAcesso(){await fbInit();await FB.fs.setDoc(FB.fs.doc(FB.db,'solicitacoes',USER.email.toLowerCase()),{nome:localStorage.getItem('solarnome')||'',uid:USER.uid,ts:Date.now()})}
 async function baixarConfig(){const{fs,db}=FB,sn=await fs.getDoc(fs.doc(db,'config','geral'));if(!sn.exists())return;const d=sn.data();
@@ -645,7 +651,7 @@ $('orcCoLista').onclick=async e=>{const b=e.target.closest('button'),r=e.target.
 $('orcPub').onclick=async()=>{try{await fbInit();const ts=Date.now();await FB.fs.setDoc(FB.fs.doc(FB.db,'config','geral'),{json:JSON.stringify(D),ts,por:USER.email});$('orcPubSt').textContent='Configuração publicada em '+new Date(ts).toLocaleString('pt-BR')+'. Os colaboradores recebem ao entrar.'}catch(e){$('orcPubSt').textContent='Falha: '+errMsg(e)}};
 {const _or=orcRender;orcRender=function(){_or();uiSync()}}
 addEventListener('online',()=>{uiSync();if(!FB)fbInit().catch(()=>{});sincronizar()});addEventListener('offline',()=>uiSync());
-uiSync();if(fbOK()){fbInit().catch(()=>uiSync('Sem conexão com o servidor'));if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+uiSync();if(fbOK()){fbInit().catch(e=>uiSync('Não foi possível validar o login: '+errMsg(e)));if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}else{uiSync('Abra pelo endereço HTTPS para entrar com sua conta.');login.style.display='block'}
 </script>
 </body>
 </html>
