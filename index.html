@@ -113,6 +113,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div id="avisos"></div>
   <p class="noprint"><button class="btn sec" id="vt" type="button">Ver composição de custos</button></p><div class="tw" id="tbw" style="display:none"><table id="tb"></table></div>
   <div class="tot" id="tot"></div>
+  <div class="full noprint" style="margin-top:12px"><label>Desconto (%) - abre mão da sua comissão</label><input id="dsc" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"><div class="hint" id="dscH"></div></div>
   <div class="full noprint" style="margin-top:12px"><label>Entrada (R$), opcional</label><input id="ent" type="number" inputmode="decimal" placeholder="0"><div class="hint">Se houver entrada, o financiamento é simulado só sobre o valor restante.</div></div>
   <div class="noprint" id="orcBox" style="margin-top:18px"><h3>Orçamentos salvos</h3>
    <p><button class="btn" id="orcSalvar" type="button">Salvar orçamento</button> <button class="btn sec" id="orcNovo" type="button">Novo</button></p>
@@ -159,8 +160,10 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
    <div><label>Lucro (%)</label><input type="number" data-cfg="lucro"></div>
    <div><label>Lucro calculado</label><select data-cfg="base" data-txt="1"><option value="custo">Sobre o custo total</option><option value="venda">Sobre o preço de venda</option></select></div>
    <div><label>Projeto e homologação (R$ fixo)</label><input type="number" data-cfg="proj"></div>
+   <div><label>Comissão do colaborador (% do preço)</label><input type="number" data-cfg="comis"></div>
+   <div><label>Folga do inversor p/ ampliação (%)</label><input type="number" data-cfg="folga"></div>
   </div>
-  <p class="hint">Kit = painéis + inversor + itens do kit abaixo. A proposta mostra só o total.</p>
+  <p class="hint">Kit = painéis + inversor + itens do kit abaixo. A proposta mostra só o total. A comissão é o máximo de desconto que o colaborador pode dar (sai da parte dele, dentro do lucro). A folga dimensiona só o inversor para ampliação futura; painéis e estrutura seguem o consumo.</p>
   <h3>Mão de obra (R$ por placa, conforme a quantidade)</h3>
   <div class="tw"><table id="tt"></table></div><button class="btn sec" data-add="t">+ Faixa</button>
  </div>
@@ -228,7 +231,7 @@ Pedro II|PI|-4.43|-41.46|5.7
 Valença do Piauí|PI|-6.40|-41.74|5.7
 Luís Correia|PI|-2.88|-41.67|5.6`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],uf:a[1],la:+a[2],lo:+a[3],h:+a[4]}});
 const DEF={
- cfg:{frete:18,ca:12,lucro:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
+ cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
  t:[{a:1,b:15,v:85},{a:16,b:25,v:75},{a:26,b:35,v:70},{a:36,b:50,v:65},{a:51,b:9999,v:60}],
  c:CID,
  e:[{n:"Ar-condicionado 9.000 BTU",w:800},{n:"Ar-condicionado 12.000 BTU",w:1100},{n:"Ar-condicionado 18.000 BTU",w:1600},
@@ -385,6 +388,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.exdel!==undefined){EX.splice(+t.dataset.exdel,1);renderEx();calc()}
  if(t.id==='addex'){const e0=D.e[0]||{n:'Outro',w:500};EX.push({p:D.e[0]?'0':'',n:e0.n,w:e0.w,q:1,h:2,d:30});renderEx();calc()}
 });
+let ADM=false;try{ADM=localStorage.getItem('solaradmin')==='1'}catch(e){}
 let ULT=null;
 function calc(){
  const m=$('modo').value;modo();
@@ -404,20 +408,22 @@ function calc(){
  const extra=extraKwh(),cons=base+extra;
  $('extot').textContent=extra?`Adicional: ${N(extra)} kWh/mês (cerca de ${R(extra*tar)}/mês na tarifa). Consumo considerado: ${N(cons)} kWh/mês.`:'';
  let n=fator>0?Math.ceil(cons/fator/kpp):0;
- const kwp=n*kpp,gera=kwp*fator,fase=$('fase').value;
+ const kwp=n*kpp,gera=kwp*fator,fase=$('fase').value,fol=Math.max(+D.cfg.folga>=0?+D.cfg.folga:15,0)/100,kf=kwp*(1+fol);
  let inv;
  if($('inv').value==='auto'){
   const l=D.i.filter(x=>x.f===fase).sort((a,b)=>a.kw-b.kw);
-  inv=l.find(x=>kwp/x.kw<=1.3)||l[l.length-1];
+  inv=l.find(x=>kf/x.kw<=1.3)||l[l.length-1];
  }else inv=D.i[$('inv').value];
  const av=[];
  if(!inv)av.push('Nenhum inversor '+(fase==='tri'?'trifásico':'monofásico')+' no catálogo.');
  else{
   const r=kwp/inv.kw;
   if(r>1.5)av.push(`Placas demais para este inversor (relação ${r.toFixed(2)}). Use um inversor maior.`);
-  if(r<0.9&&n>0)av.push(`Inversor grande para o sistema (relação ${r.toFixed(2)}). Considere um menor.`);
+  if(kf/inv.kw<0.9&&n>0)av.push(`Inversor grande para o sistema, mesmo com a folga de ${N(fol*100)}% para ampliação (relação ${r.toFixed(2)}). Considere um menor.`);
+  if(fol>0&&n>0&&kf/inv.kw>1.3)av.push(`Este inversor não comporta a folga de ${N(fol*100)}% para ampliação futura.`);
   if(inv.f!==fase)av.push('O inversor escolhido não é da mesma rede do cliente.');
  }
+ const inf=[];if(inv&&n>0){const ext=Math.floor((inv.kw*1.3-kwp)/kpp+1e-9);if(ext>0)inf.push(`Inversor de ${inv.kw} kW comporta ampliação de até +${ext} painel(is) (total ${N(kwp+ext*kpp,2)} kWp) sem trocar de inversor.`)}
  if(gera<cons*0.98)av.push(`A geração estimada (${N(gera)} kWh) fica abaixo do consumo.`);
  if(!hsp)av.push('Informe o sol pleno (escolha a cidade ou use o GPS).');
  const L=[{n:`${pn.n}`,q:n,u:pn.pr,t:n*pn.pr}];
@@ -429,20 +435,21 @@ function calc(){
  const frete=kit*c.frete/100,ca=kit*c.ca/100,pm=n?faixa(n):0,mo=pm*n,proj=n?c.proj:0;
  const custo=kit+frete+ca+mo+proj,lp=c.lucro/100;
  const lucro=c.base==='venda'?(lp<1?custo/(1-lp)-custo:0):custo*lp;
- const total=custo+lucro;
+ const total0=custo+lucro,lim=ADM?100:Math.max(+D.cfg.comis>=0?+D.cfg.comis:5,0),dp=Math.min(Math.max(+$('dsc').value||0,0),lim),desc=total0*dp/100,total=total0-desc;
+ $('dscH').textContent=(+$('dsc').value>lim?'Máximo permitido: '+N(lim,1)+'%. ':'Máximo: '+N(lim,1)+'%. ')+(desc?'Desconto de '+R(desc)+' aplicado. ':'')+(ADM?'':'Sua comissão: '+R(total0*Math.max(lim-dp,0)/100)+' ('+N(Math.max(lim-dp,0),1)+'%).');
  $('res').innerHTML=`<div><b>${n}</b><span>painéis</span></div><div><b>${N(kwp,2)} kWp</b><span>potência</span></div><div><b>${N(gera)} kWh</b><span>geração/mês</span></div><div><b>${inv?inv.kw+' kW':'-'}</b><span>inversor</span></div>`+`<div><b>${N(cons)} kWh</b><span>consumo considerado${extra?` (${N(base)} + ${N(extra)} extra)`:''}</span></div>`+(tar?`<div><b>${R(gera*tar)}</b><span>valor da geração/mês</span></div>`:'');
- $('avisos').innerHTML=av.map(a=>`<div class="warn">${a}</div>`).join('');
+ $('avisos').innerHTML=av.map(a=>`<div class="warn">${a}</div>`).join('')+inf.map(a=>`<div class="hint">🔌 ${a}</div>`).join('');
  const row=(a,b,cl)=>`<tr class="${cl||''}"><td colspan="3">${a}</td><td class="r">${R(b)}</td></tr>`;
  $('tb').innerHTML='<tr><th>Item do kit</th><th class="r">Qtd</th><th class="r">Unit.</th><th class="r">Total</th></tr>'+
   L.map(l=>`<tr><td>${l.n}</td><td class="r">${N(l.q,2)}</td><td class="r">${R(l.u)}</td><td class="r">${R(l.t)}</td></tr>`).join('')+
   row('Valor do kit',kit,'sum')+row(`Frete (${N(c.frete,1)}%)`,frete)+row(`Material CA (${N(c.ca,1)}%)`,ca)+
   row(`Mão de obra (${n} × ${R(pm)})`,mo)+row('Projeto e homologação',proj)+row('Custo total',custo,'sum')+
-  row(`Lucro (${N(c.lucro,1)}%)`,lucro)+row('Preço final',total,'sum');
+  row(`Lucro (${N(c.lucro,1)}%)`,lucro)+(desc?row('Preço antes do desconto',total0,'sum')+row(`Desconto (${N(dp,1)}%)`,-desc):'')+row('Preço final',total,'sum');
  $('tot').textContent='Preço final: '+R(total);
  const mi=m==='m12'?[...document.querySelectorAll('.m12i')].map(e=>+e.value||base):Array(12).fill(base);
- ULT={n,kwp,gera,inv,pn,L,total,cons,m,base,extra,tar,fase,es,eq,mi,cosip};
+ ULT={n,kwp,gera,inv,pn,L,total,total0,desc,cons,m,base,extra,tar,fase,es,eq,mi,cosip};
 }
-['est','cons','conta','cosip','tarifa','hsp','fase','perd','pnl','inv','modo'].forEach(id=>$(id).addEventListener('input',calc));
+['est','cons','conta','cosip','tarifa','hsp','fase','perd','pnl','inv','modo','dsc'].forEach(id=>$(id).addEventListener('input',calc));
 
 $('vt').onclick=()=>{const w=$('tbw');w.style.display=w.style.display==='none'?'block':'none'};
 $('exp').onclick=()=>{const a=document.createElement('a');a.href='data:application/json,'+encodeURIComponent(JSON.stringify(D));a.download='ajustes-solar.json';a.click()};
@@ -534,7 +541,6 @@ modo();catalogo();
 {const i=D.c.findIndex(c=>c.n==='Teresina');if(i>=0){$('cid').value=i;setHsp(i)}}
 
 // ===== Orçamentos salvos neste aparelho + modo colaborador =====
-const MODO='colab';
 const ORCK='solarorc1';let CUR=null;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const orcLer=()=>{try{return JSON.parse(localStorage.getItem(ORCK))||[]}catch(e){return[]}};
@@ -551,21 +557,30 @@ function orcRender(){const a=orcLer().sort((x,y)=>y.ts-x.ts),cur=a.find(x=>x.id=
  $('orcLista').innerHTML=a.length?a.map(o=>`<div class="it" data-id="${o.id}"><span><b>${esc(o.nome)}</b><br><small>${new Date(o.ts).toLocaleDateString('pt-BR')}${o.kwp?' · '+N(o.kwp,2)+' kWp':''}${o.tot?' · '+R(o.tot):''}</small></span><button class="btn sec" data-a="ab" type="button">Abrir</button><button class="x" data-a="ex" type="button">✕</button></div>`).join(''):'<div class="hint">Nenhum orçamento salvo ainda.</div>'}
 $('orcSalvar').onclick=()=>{const a=orcLer(),nome=($('cli').value||'').trim()||'Sem nome',id=CUR||('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),i=a.findIndex(x=>x.id===id),o={id,nome,ts:Date.now(),criado:i>=0?(a[i].criado||a[i].ts):Date.now(),kwp:ULT&&ULT.kwp,tot:ULT&&ULT.total,snap:snap(),sync:0};
  i>=0?a[i]=o:a.push(o);if(orcGrava(a)){CUR=id;orcRender();uiSync();sincronizar()}};
-$('orcNovo').onclick=()=>{CUR=null;['cli','loc','ent'].forEach(k=>$(k).value='');orcRender();window.scrollTo(0,0)};
+$('orcNovo').onclick=()=>{CUR=null;['cli','loc','ent','dsc'].forEach(k=>$(k).value='');orcRender();window.scrollTo(0,0)};
 $('orcLista').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('[data-id]');if(!b||!r)return;const id=r.dataset.id,a=orcLer();
  if(b.dataset.a==='ab'){const o=a.find(x=>x.id===id);if(o){aplica(o.snap);CUR=id;orcRender();window.scrollTo(0,0)}}
  else if(confirm('Excluir este orçamento?')){orcGrava(a.filter(x=>x.id!==id));if(CUR===id)CUR=null;orcRender()}};
 $('orcExp').onclick=()=>baixa('orcamentos-solar-'+new Date().toISOString().slice(0,10)+'.json',{tipo:'orcamentos',v:1,itens:orcLer()});
 $('orcImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.tipo!=='orcamentos')throw 0;const a=orcLer();j.itens.forEach(o=>{const i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else if(o.ts>a[i].ts)a[i]=o});if(orcGrava(a)){orcRender();alert(j.itens.length+' orçamento(s) importado(s).')}}catch(x){alert('Arquivo de backup inválido.')}};
 // Configuração (preços, catálogo e parâmetros): o administrador exporta, o colaborador importa
-{const d=document.createElement('div');d.className='card noprint';
- const imp='<label class="btn sec" style="display:inline-block">Importar configuração<input id="orcCfgImp" type="file" accept=".json,application/json" hidden></label>';
- d.innerHTML=MODO==='colab'?'<h3>Configuração</h3><p class="hint" id="orcCfgSt"></p><p>'+imp+'</p>':'<h3>Configuração para colaboradores</h3><p class="hint">Exporta preços, catálogo e parâmetros (sem os orçamentos). Envie o arquivo ao colaborador, que importa na versão dele.</p><p><button class="btn" id="orcCfgExp" type="button">Exportar configuração</button> '+imp+'</p>';
- (MODO==='colab'?$('calc'):$('cat')).appendChild(d);
- if($('orcCfgExp'))$('orcCfgExp').onclick=()=>baixa('config-solar.json',D);
- if($('orcCfgSt'))$('orcCfgSt').textContent=localStorage.getItem('solarcolab')?'Configuração do administrador carregada.':(/^https?:$/.test(location.protocol)?'Atenção: entre com seu e-mail e senha (botão Entrar no topo) para baixar a configuração do administrador.':'Atenção: importe a configuração enviada pelo administrador antes de fazer orçamentos.');
- $('orcCfgImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.p||!j.cfg)throw 0;D=j;fix();save();localStorage.setItem('solarcolab','1');alert('Configuração atualizada.');location.reload()}catch(x){alert('Arquivo de configuração inválido.')}}}
-if(MODO==='colab'){const st=document.createElement('style');st.textContent='#cat{display:none!important}';document.head.appendChild(st);document.querySelector('nav [data-t="cat"]').style.display='none'}
+// Um só arquivo: o papel (admin/colaborador) vem do e-mail logado; aplicaPapel() mostra a visão certa.
+{const imp=id=>'<label class="btn sec" style="display:inline-block">Importar configuração<input id="'+id+'" type="file" accept=".json,application/json" hidden></label>';
+ const dc=document.createElement('div');dc.className='card noprint';dc.id='orcCfgColab';
+ dc.innerHTML='<h3>Configuração</h3><p class="hint" id="orcCfgSt"></p><p>'+imp('orcCfgImp')+'</p>';$('calc').appendChild(dc);
+ const da=document.createElement('div');da.className='card noprint';da.id='orcCfgAdmin';
+ da.innerHTML='<h3>Configuração para colaboradores</h3><p class="hint">Exporta preços, catálogo e parâmetros (sem os orçamentos). Envie o arquivo ao colaborador, que importa na versão dele.</p><p><button class="btn" id="orcCfgExp" type="button">Exportar configuração</button> '+imp('orcCfgImpA')+'</p>';$('cat').appendChild(da);
+ $('orcCfgExp').onclick=()=>baixa('config-solar.json',D);
+ $('orcCfgSt').textContent=localStorage.getItem('solarcolab')?'Configuração do administrador carregada.':(/^https?:$/.test(location.protocol)?'Atenção: entre com seu e-mail e senha (botão Entrar no topo) para baixar a configuração do administrador.':'Atenção: importe a configuração enviada pelo administrador antes de fazer orçamentos.');
+ const impCfg=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.p||!j.cfg)throw 0;D=j;fix();save();localStorage.setItem('solarcolab','1');alert('Configuração atualizada.');location.reload()}catch(x){alert('Arquivo de configuração inválido.')}};
+ $('orcCfgImp').onchange=impCfg;$('orcCfgImpA').onchange=impCfg}
+function aplicaPapel(){const a=ADM,tab=document.querySelector('nav [data-t="cat"]');
+ $('orcCfgColab').style.display=a?'none':'';$('orcCfgAdmin').style.display=a?'':'none';
+ tab.style.display=a?'':'none';
+ let st=$('orcPapelCss');if(!st){st=document.createElement('style');st.id='orcPapelCss';document.head.appendChild(st)}
+ st.textContent=a?'':'#cat{display:none!important}';
+ if(!a&&$('cat').classList.contains('on'))document.querySelector('nav [data-t="calc"]').click();calc()}
+aplicaPapel();
 orcRender();
 
 // ===== Firebase: login, sincronização offline-first e equipe =====
@@ -579,7 +594,7 @@ const errMsg=e=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/
 async function fbInit(){if(FB)return FB;if(!fbOK())throw new Error('Abra o app pelo endereço https para usar login e sincronização.');
  const B='https://www.gstatic.com/firebasejs/'+FBV+'/',[a,au,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]),app=a.initializeApp(FB_CFG);
  FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
- au.onAuthStateChanged(FB.auth,u=>{USER=u;uiSync();if(u)aoLogar()});return FB}
+ au.onAuthStateChanged(FB.auth,u=>{USER=u;const adm=ehAdmin();if(adm!==ADM){ADM=adm;aplicaPapel()}try{localStorage.setItem('solaradmin',adm?'1':'0')}catch(e){}uiSync();if(u)aoLogar()});return FB}
 const bar=document.createElement('div');bar.id='orcSync';bar.className='noprint';bar.style.cssText='padding:8px 14px;font-size:.82rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#edf4fc;border-bottom:1px solid #d8e3f0';
 const login=document.createElement('div');login.className='card noprint';login.style.display='none';
 login.innerHTML='<h3 id="orcLogTit">Entrar</h3><div class="grid"><div class="full" id="orcNmBox" style="display:none"><label>Seu nome</label><input id="orcNm" autocomplete="name"></div><div class="full"><label>E-mail</label><input id="orcEm" type="email" autocomplete="username"></div><div class="full"><label>Senha</label><input id="orcPw" type="password" autocomplete="current-password"></div></div><p><button class="btn" id="orcLogBtn" type="button">Entrar</button> <button class="btn sec" id="orcModo" type="button">Não tenho conta</button></p><div class="hint" id="orcLogErr" style="color:#b3261e"></div>';
