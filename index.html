@@ -95,8 +95,8 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div data-m="kwh" class="full"><label>Consumo mensal (kWh)</label><input id="cons" type="number" inputmode="decimal" value="750"></div>
   <div data-m="rs" class="full"><label>Valor da conta (R$/mês)</label><input id="conta" type="number" inputmode="decimal" value="750"></div>
   <div data-m="m12" class="full"><label>kWh das últimas 12 faturas (pode deixar meses em branco)</label><div class="g12" id="g12"></div><div class="hint" id="media12"></div></div>
-  <div class="full"><label>Tarifa (R$/kWh, com impostos)</label><input id="tarifa" type="number" step="0.001" inputmode="decimal" value="" placeholder="padrão dos Ajustes"><div class="hint">Use o "Preço unit. c/ tributos" da fatura (ex.: 1,276339).</div></div>
-  <div class="full"><label>Iluminação pública / COSIP (R$/mês)</label><input id="cosip" type="number" step="0.01" inputmode="decimal" value="" placeholder="padrão dos Ajustes"><div class="hint">Item financeiro da fatura (ex.: "Cip-Ilum Pub Pref Munic"). Não diminui com energia solar. No modo "valor da conta", é descontado antes de calcular os kWh.</div></div>
+  <div class="full"><label>Tarifa (R$/kWh, com impostos)</label><input id="tarifa" type="number" step="0.001" inputmode="decimal" value="" placeholder="padrão do estado"><div class="hint">Preenchida automaticamente pela média estimada do estado. Se tiver a fatura, substitua pelo "Preço unit. c/ tributos" (ex.: 1,276339).</div></div>
+  <div class="full"><label>Iluminação pública / COSIP (R$/mês)</label><input id="cosip" type="number" step="0.01" inputmode="decimal" value="" placeholder="padrão do estado"><div class="hint">Estimativa de referência municipal; ajuste conforme a cidade e a fatura. Item financeiro da fatura (ex.: "Cip-Ilum Pub Pref Munic"). Não diminui com energia solar. No modo "valor da conta", é descontado antes de calcular os kWh.</div></div>
  </div></div>
  <div class="card"><div class="grid">
   <div><label>Rede do cliente</label><select id="fase"><option value="mono">Monofásico</option><option value="tri">Trifásico</option></select></div>
@@ -229,7 +229,8 @@ Barras|PI|-4.24|-42.30|5.6
 Esperantina|PI|-3.90|-42.23|5.6
 Pedro II|PI|-4.43|-41.46|5.7
 Valença do Piauí|PI|-6.40|-41.74|5.7
-Luís Correia|PI|-2.88|-41.67|5.6`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],uf:a[1],la:+a[2],lo:+a[3],h:+a[4]}});
+Luís Correia|PI|-2.88|-41.67|5.6
+Salvador|BA|-12.97|-38.50|5.4`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],uf:a[1],la:+a[2],lo:+a[3],h:+a[4]}});
 const DEF={
  cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
  t:[{a:1,b:15,v:85},{a:16,b:25,v:75},{a:26,b:35,v:70},{a:36,b:50,v:65},{a:51,b:9999,v:60}],
@@ -267,7 +268,7 @@ function fix(){
  if(!D.migr){D.x=D.x.filter(x=>!/Perfil|Grampo|Junção|prisioneiro/i.test(x.n));D.migr=1;
   if(!D.p.some(p=>/Gokin/.test(p.n)))D.p.push(cl(DEF.p[1]));
   if(!D.i.some(p=>/Sungrow/.test(p.n)))D.i.push(cl(DEF.i.find(p=>/Sungrow/.test(p.n))))}
- if(!D.m2){D.c=D.c.filter(x=>['PI','MA','CE'].includes(x.uf));DEF.c.forEach(x=>{if(!D.c.some(y=>y.n===x.n&&y.uf===x.uf))D.c.push(cl(x))});D.m2=1}
+ if(!D.m2){D.c=D.c.filter(x=>['PI','MA','CE','BA'].includes(x.uf));DEF.c.forEach(x=>{if(!D.c.some(y=>y.n===x.n&&y.uf===x.uf))D.c.push(cl(x))});D.m2=1}
  D.cfg=Object.assign(cl(DEF.cfg),D.cfg)}
 fix();
 const save=()=>{try{localStorage.setItem('solarcat3',JSON.stringify(D))}catch(e){}};
@@ -325,12 +326,24 @@ function selects(){
  if(iv&&(iv==='auto'||D.i[iv]))$('inv').value=iv;
  renderEx();
  const ev=$('est').value;$('est').innerHTML=D.s.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');if(ev&&D.s[ev])$('est').value=ev;
- const uv=$('uf').value||'PI';$('uf').innerHTML=['PI','MA','CE'].map(u=>`<option ${u===uv?'selected':''}>${u}</option>`).join('');
+ const uv=$('uf').value||'PI';$('uf').innerHTML=['PI','MA','CE','BA'].map(u=>`<option ${u===uv?'selected':''}>${u}</option>`).join('');
  fillCid(cv);
 }
 
+// Referências regionais B1 residenciais com impostos e COSIP aproximada para consumo de referência próximo de 500 kWh. Ajustáveis na própria tela.
+const REGIONAL={
+ PI:{tar:1.36,cos:57.71,dist:'Equatorial Piauí'},
+ MA:{tar:1.23,cos:117.31,dist:'Equatorial Maranhão'},
+ CE:{tar:0.97,cos:55.00,dist:'Enel Ceará'},
+ BA:{tar:1.19,cos:83.20,dist:'Neoenergia Coelba'}
+};
+function aplicaPadraoRegional(forcar=false){
+ const r=REGIONAL[$('uf').value];if(!r)return;
+ if(forcar||$('tarifa').value==='')$('tarifa').value=r.tar.toFixed(3);
+ if(forcar||$('cosip').value==='')$('cosip').value=r.cos.toFixed(2);
+}
 function fillCid(sel){$('cid').innerHTML='<option value="">Escolha a cidade</option>'+D.c.map((c,i)=>c.uf===$('uf').value?`<option value="${i}">${c.n}</option>`:'').join('');if(sel!==undefined&&sel!==''&&D.c[sel]&&D.c[sel].uf===$('uf').value)$('cid').value=sel}
-$('uf').addEventListener('change',()=>fillCid());
+$('uf').addEventListener('change',()=>{fillCid();aplicaPadraoRegional(true);calc()});
 // localização
 const dist=(la,lo,c)=>{const x=(lo-c.lo)*Math.cos(la*Math.PI/180),y=la-c.la;return Math.sqrt(x*x+y*y)*111};
 function porCoord(){
@@ -537,7 +550,7 @@ $('gera').onclick=()=>{
 
 $('g12').innerHTML=Array.from({length:12},(_,i)=>`<input class="m12i" type="number" inputmode="decimal" placeholder="Mês ${i+1}">`).join('');
 document.querySelectorAll('.m12i').forEach(e=>e.addEventListener('input',calc));
-modo();catalogo();
+modo();catalogo();aplicaPadraoRegional(false);
 {const i=D.c.findIndex(c=>c.n==='Teresina');if(i>=0){$('cid').value=i;setHsp(i)}}
 
 // ===== Orçamentos salvos neste aparelho + modo colaborador =====
