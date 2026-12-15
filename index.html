@@ -93,19 +93,19 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
 .big{font-size:2rem;color:#1f5fa8;font-weight:700;margin:4px 0}
 @media print{@page{size:A4;margin:0}.pp{box-shadow:none;margin:0;page-break-after:always;break-inside:avoid;height:1118px;min-height:0;max-height:1118px}.pp:last-child{page-break-after:auto}.cv{height:1100px;max-height:1100px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
-.ct{font-family:Verdana,Arial,sans-serif;font-size:10.5pt;line-height:1.45;text-align:justify;color:#111}
-.ctp{background:#fff;max-width:794px;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.ct{font-family:Arial,'Liberation Sans',Helvetica,sans-serif;font-size:12pt;line-height:1.5;text-align:justify;color:#000}
+.ctp{background:#fff;width:210mm;max-width:100%;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25);box-sizing:border-box}
 .ctw{width:100%;border-collapse:collapse}.ctw>thead>tr>td,.ctw>tbody>tr>td,.ctw>tfoot>tr>td{padding:0}
-.cthd{text-align:right;font-weight:700;letter-spacing:.2em;color:#1f3f73;padding:26px 56px 8px;font-size:10pt}
-.ctb{padding:0 56px}.ctb h2{font-size:10.5pt;text-align:center;margin:16px 0 6px}.ctb p{margin:7px 0;break-inside:avoid}
-.ctf{font-size:8.5pt;text-align:center;font-weight:700;padding:12px 56px 18px;margin-top:18px;border-top:3px solid #8fb0dc}
-.ct .eq{width:100%;border-collapse:collapse;text-align:center;font-size:10pt;margin:10px 0}.ct .eq th{background:#1f3f73;color:#fff;font-weight:400;padding:3px 6px}.ct .eq td{border:1px solid #ccd;padding:3px 6px}
+.cthd{text-align:right;font-weight:700;color:#1f3f73;padding:1cm 2cm .8cm 3cm;font-size:11pt;line-height:1.2;min-height:1.4cm}.cthd img{display:inline-block;vertical-align:middle}
+.ctw>tbody>tr>td.ctb{padding:0 2cm 0 3cm}.ctb h2{font-size:12pt;text-align:center;margin:18pt 0 6pt;text-indent:0;break-after:avoid}.ctb p{margin:0 0 6pt;text-indent:1.25cm;break-inside:avoid}.ctb p.ni{text-indent:0}
+.ctf{font-size:9pt;line-height:1.3;text-align:center;font-weight:700;padding:8pt 2cm 1cm 3cm;margin-top:14pt;border-top:2px solid #8fb0dc}
+.ct .eq{width:100%;border-collapse:collapse;text-align:center;font-size:10pt;line-height:1.3;margin:8pt 0 12pt}.ct .eq th{background:#1f3f73;color:#fff;font-weight:400;padding:3px 6px}.ct .eq td{border:1px solid #999;padding:3px 6px}
 .bl{display:inline-block;min-width:9em;border-bottom:1px solid #000}
-.ctcov{min-height:1050px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#1f3f73}
-.ctcov h1{font-size:25pt;line-height:1.5;margin:0 40px}.ctcov .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:90px}
-.ctmark{display:none}.sgn{display:flex;gap:30px;margin:44px 0 10px;text-align:center}.sgn div{flex:1;border-top:1px solid #000;padding-top:4px}
-@media print{.ctmark{display:block;position:fixed;top:42%;left:0;right:0;text-align:center;font-size:80px;letter-spacing:.25em;color:rgba(31,63,115,.07);font-weight:700}
-.ctw>thead{display:table-header-group}.ctw>tfoot{display:table-footer-group}.ctp{box-shadow:none;margin:0}.pgb{page-break-before:always}.ctcov{page-break-after:always}}
+.ctcov{min-height:297mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#1f3f73}
+.ctcov h1{font-size:22pt;line-height:1.4;margin:0 2cm 0 3cm}.ctcov .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:80px}
+.sgn{display:flex;gap:30px;margin:40px 0 10px;text-align:center;line-height:1.3}.sgn div{flex:1;border-top:1px solid #000;padding-top:4px}
+@media screen and (max-width:820px){.ctw>tbody>tr>td.ctb,.cthd,.ctf{padding-left:5vw;padding-right:5vw}.ctcov h1{margin:0 5vw}}
+@media print{.ctw>thead{display:table-header-group}.ctw>tfoot{display:table-footer-group}.ctp{box-shadow:none;margin:0;width:auto}.pgb{page-break-before:always}.ctcov{box-sizing:border-box;height:288mm;min-height:0;overflow:hidden;page-break-after:always}}
 </style>
 </head>
 <body class="auth-lock">
@@ -115,12 +115,12 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
 <section id="calc" class="on">
  <div class="card"><div class="grid">
   <div class="full"><label>Cliente</label><input id="cli" placeholder="Nome do cliente" autocomplete="name"></div>
-  <div class="adm-only"><label>Nacionalidade</label><input id="nac" data-orc="1" value="brasileiro(a)"></div>
-  <div class="adm-only"><label>Estado civil</label><select id="ec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
+  <div class="adm-only pf-only"><label>Nacionalidade</label><input id="nac" data-orc="1" value="brasileiro(a)"></div>
+  <div class="adm-only pf-only"><label>Estado civil</label><select id="ec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
   <div><label>CPF / CNPJ</label><input id="doc" data-orc="1" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"><div class="hint" id="docinfo"></div></div>
   <div><label>Telefone / WhatsApp</label><input id="tel" data-orc="1" type="tel" inputmode="tel" placeholder="(86) 99999-9999" autocomplete="tel"></div>
-  <div class="adm-only"><label>Documento</label><select id="doct" data-orc="1"><option>RG</option><option>CNH</option></select></div>
-  <div class="adm-only"><label>Nº do RG / CNH</label><input id="rg" data-orc="1" inputmode="numeric" autocomplete="off"></div>
+  <div class="adm-only pf-only"><label>Documento</label><select id="doct" data-orc="1"><option>RG</option><option>CNH</option></select></div>
+  <div class="adm-only pf-only"><label>Nº do RG / CNH</label><input id="rg" data-orc="1" inputmode="numeric" autocomplete="off"></div>
   <div class="full"><label>E-mail</label><input id="mail" data-orc="1" type="email" inputmode="email" placeholder="cliente@email.com" autocomplete="email"></div>
   <div><label>CEP</label><input id="cep" data-orc="1" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"><div class="hint" id="cepinfo"></div></div>
   <div><label>Estado</label><select id="uf"></select></div>
@@ -171,7 +171,17 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div><label>Parcelas</label><input id="fp" data-orc="1" type="number" inputmode="numeric"></div>
   <div><label>Valor da parcela (R$)</label><input id="fv" data-orc="1" type="number" step="0.01" inputmode="decimal"><input id="fvm" data-orc="1" type="hidden"></div>
   <div class="full hint" id="fvh"></div>
-  <div class="full"><label>Cláusula do transformador recondicionado</label><select id="tr" data-orc="1"><option value="n">Não incluir</option><option value="s">Incluir (a pedido do cliente)</option></select></div>
+  <div class="full" style="display:none"><label>Cláusula do transformador recondicionado</label><select id="tr" data-orc="1"><option value="n">Não incluir</option><option value="s">Incluir (a pedido do cliente)</option></select></div>
+  <div class="full" id="repBox" style="display:none"><h4 style="margin:6px 0">Representante da pessoa jurídica ("neste ato representada por")</h4><div class="grid">
+   <div class="full"><label>Nome do representante</label><input id="rn" data-orc="1"></div>
+   <div><label>Nacionalidade</label><input id="rnac" data-orc="1" value="brasileiro(a)"></div>
+   <div><label>Estado civil</label><select id="rec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
+   <div><label>CPF</label><input id="rcpf" data-orc="1" inputmode="numeric" placeholder="000.000.000-00"></div>
+   <div><label>Documento</label><select id="rdt" data-orc="1"><option>RG</option><option>CNH</option></select></div>
+   <div class="full"><label>Nº do RG / CNH</label><input id="rrg" data-orc="1"></div>
+   <div class="full"><label>Endereço do representante (rua, nº, bairro, cidade-UF)</label><input id="rend" data-orc="1"></div>
+   <div><label>CEP</label><input id="rcep" data-orc="1" inputmode="numeric" placeholder="00000-000"></div>
+  </div></div>
   <div class="full"><button class="btn" id="gCtr" type="button">Gerar contrato (com procuração)</button> <button class="btn sec" id="gPro" type="button">Só a procuração</button></div>
   <div class="full hint warn" id="ctrAv"></div>
  </div></div>
@@ -209,9 +219,10 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
  <h3>Empresa e textos da proposta</h3><div class="grid">
   <div><label>Empresa</label><input data-cfg="emp" data-txt="1"></div><div><label>CNPJ</label><input data-cfg="cnpj" data-txt="1"></div>
   <div><label>Telefone</label><input data-cfg="tel" data-txt="1"></div><div><label>E-mail</label><input data-cfg="mail" data-txt="1"></div>
+  <div class="full"><label>Logo da empresa (sai no cabeçalho do contrato e da procuração)</label><div id="logoP" class="hint"></div><input id="logoF" type="file" accept="image/*"> <button class="btn sec" id="logoX" type="button">Remover logo</button></div>
   <div class="full"><label>Endereço da sede (rua, nº, bairro) - sai no rodapé dos documentos</label><input data-cfg="end" data-txt="1"></div>
   <div><label>CEP da sede</label><input data-cfg="cep" data-txt="1" placeholder="64031-085"></div><div><label>Cidade – UF da sede</label><input data-cfg="cidade" data-txt="1" placeholder="Teresina – PI"></div>
-  <div class="full"><label>Foro do contrato (comarca)</label><input data-cfg="foro" data-txt="1" placeholder="Teresina, no estado do Piauí"></div>
+  <div class="full"><label>Foro do contrato (comarca)</label><input data-cfg="foro" data-txt="1" placeholder="Teresina-PI"></div>
   <div><label>Garantia painéis (contrato)</label><input data-cfg="gpn" data-txt="1"></div><div><label>Garantia inversor (contrato)</label><input data-cfg="ginv" data-txt="1"></div>
   <div><label>Garantia instalação (contrato)</label><input data-cfg="gins" data-txt="1"></div>
   <div class="full"><label>O que não faz parte da proposta (uma por linha)</label><textarea rows="4" data-cfg="nao" data-txt="1"></textarea></div>
@@ -297,7 +308,7 @@ Valença do Piauí|PI|-6.40|-41.74|5.7
 Luís Correia|PI|-2.88|-41.67|5.6
 Salvador|BA|-12.97|-38.50|5.4`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],uf:a[1],la:+a[2],lo:+a[3],h:+a[4]}});
 const DEF={
- cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,end:'',cep:'',cidade:'',foro:'',gpn:'25 anos',ginv:'5 anos',gins:'1 ano',nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
+ cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,logo:'',end:'',cep:'',cidade:'',foro:'',gpn:'25 anos',ginv:'5 anos',gins:'1 ano',nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
  t:[{a:1,b:15,v:85},{a:16,b:25,v:75},{a:26,b:35,v:70},{a:36,b:50,v:65},{a:51,b:9999,v:60}],
  c:CID,
  e:[{n:"Ar-condicionado 9.000 BTU",w:800},{n:"Ar-condicionado 12.000 BTU",w:1100},{n:"Ar-condicionado 18.000 BTU",w:1600},
@@ -451,7 +462,7 @@ function okCNPJ(c){if(c.length!==14||/^(\d)\1+$/.test(c))return false;
 const rotDoc=()=>{const n=dg($('doc').value).length;return(n===14?'CNPJ ':n===11?'CPF ':'')+$('doc').value};
 $('doc').addEventListener('input',()=>{const e=$('doc');e.value=mDoc(e.value);const a=dg(e.value),h=$('docinfo');
  e.placeholder='000.000.000-00';h.classList.remove('warn');
- if(a.length===11||a.length===14){const ok=a.length===11?okCPF(a):okCNPJ(a);h.textContent=ok?'':'⚠ '+(a.length===11?'CPF':'CNPJ')+' inválido, confira os números.';if(!ok)h.classList.add('warn')}
+ if(a.length===11||a.length===14){const ok=a.length===11?okCPF(a):okCNPJ(a);h.textContent=ok?(a.length===14?'Pessoa jurídica: o representante é preenchido na aba Contrato (administrador).':''):'⚠ '+(a.length===11?'CPF':'CNPJ')+' inválido, confira os números.';if(!ok)h.classList.add('warn')}
  else h.textContent=''});
 $('tel').addEventListener('input',()=>{$('tel').value=mTel($('tel').value)});
 
@@ -536,19 +547,26 @@ $('geo').onclick=buscaCoord;$('geo2').onclick=async()=>{await buscaCoord();$('ci
 // ==== fim cliente / coordenadas
 
 // ==== contrato / procuração / nº da proposta
+function repToggle(){const pj=dg($('doc').value).length===14;$('repBox').style.display=pj?'':'none';document.querySelectorAll('.pf-only').forEach(e=>{e.style.display=pj?'none':''})}
+$('doc').addEventListener('input',repToggle);
+$('rcpf').addEventListener('input',()=>{$('rcpf').value=mDoc(dg($('rcpf').value).slice(0,11))});
+$('rcep').addEventListener('input',()=>{$('rcep').value=mCep($('rcep').value)});
 function eh(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function ctrSel(){const pv=$('procs').value,fv=$('ff').value;
+function logoUi(){const l=D.cfg.logo;$('logoP').innerHTML=l?'<img src="'+l+'" style="max-height:70px;max-width:220px;background:#fff;padding:4px;border-radius:6px">':'Nenhuma logo. Escolha uma imagem (PNG com fundo transparente é o ideal).';$('logoX').style.display=l?'':'none'}
+$('logoF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,400/im.width),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);D.cfg.logo=cv.toDataURL('image/png');save();logoUi()};im.src=r.result};r.readAsDataURL(f)};
+$('logoX').onclick=()=>{D.cfg.logo='';save();logoUi()};
+function ctrSel(){logoUi();const pv=$('procs').value,fv=$('ff').value;
  $('procs').innerHTML=(D.pr||[]).map(x=>`<option>${eh(x.n)}</option>`).join('')||'<option value="">(cadastre em Ajustes)</option>';if(pv&&(D.pr||[]).some(x=>x.n===pv))$('procs').value=pv;
  $('ff').innerHTML=D.f.map(x=>`<option>${eh(x.n)}</option>`).join('');if(fv&&D.f.some(x=>x.n===fv))$('ff').value=fv}
 function finAuto(reset){const fi=D.f.find(x=>x.n===$('ff').value);if(!fi||!ULT)return;
  if(reset||!$('fp').value)$('fp').value=fi.p;
  const ent=Math.max(+$('ent').value||0,0),v=Math.max(ULT.total-ent,0),np=+$('fp').value||fi.p;
  $('fv').value=pmt(v,fi.i/100,np,fi.c).toFixed(2);
- $('fvh').textContent='Simulação: '+R(v)+' financiados a '+N(fi.i,2)+'% a.m., carência de '+fi.c+' dias. Pode ajustar parcelas e valor.'}
+ $('fvh').textContent='Simulação: '+R(v)+' financiados a '+N(fi.i,2)+'% a.m., carência de '+fi.c+' dias. Ajuste parcelas e valor para as condições do financiamento aprovado antes de gerar.'}
 $('ff').addEventListener('change',()=>{$('fvm').value='';finAuto(true)});
 $('fp').addEventListener('input',()=>{$('fvm').value='';finAuto(false)});
 $('fv').addEventListener('input',()=>{$('fvm').value='1'});
-document.querySelector('nav [data-t=ctr]').addEventListener('click',()=>{ctrSel();if($('fvm').value!=='1')finAuto(false)});
+document.querySelector('nav [data-t=ctr]').addEventListener('click',()=>{repToggle();ctrSel();if($('fvm').value!=='1')finAuto(false)});
 function numProp(){if($('pnum').value)return $('pnum').value;
  const d=new Date(),p=String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+d.getFullYear();
  let k={};try{k=JSON.parse(localStorage.getItem('solarpnum'))||{}}catch(e){}
@@ -569,26 +587,29 @@ function ctrDoc(soProc){
  const c=D.cfg,u=ULT,falta=[],V=(v,nm)=>{if(v)return eh(v);if(!falta.includes(nm))falta.push(nm);return'<span class="bl"></span>'},f=id=>$(id).value.trim(),
   hoje=new Date(),dt=hoje.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),
   cp=(c.cidade||'').split(/\s*[–-]\s*/),cidN=cp[0]||'',ufN=cp[1]||'',loc=cidN?cidN+(ufN?' ('+ufN+')':''):'',
-  cd=D.c[$('cid').value],nd=dg($('doc').value).length,pr=(D.pr||[]).find(x=>x.n===$('procs').value)||{},
-  cli=`<b>${V(f('cli'),'nome do cliente')}</b>, ${V(f('nac'),'nacionalidade')}, ${V(f('ec'),'estado civil')}, portador(a) do ${$('doct').value} nº ${V(f('rg'),'RG/CNH')}, ${nd===14?'CNPJ':'CPF'} nº ${V(f('doc'),'CPF/CNPJ')}, com endereço em ${V(f('loc'),'endereço')}, ${V(f('bai'),'bairro')}, CEP: ${V(f('cep'),'CEP')}, ${eh(cd?cd.n+'-'+cd.uf:$('uf').value)}`,
+  cd=D.c[$('cid').value],nd=dg($('doc').value).length,lc=V(cd?cd.n+' ('+cd.uf+')':'','município do cliente'),lg=c.logo?'<img src="'+c.logo+'" alt="" style="max-height:1.8cm;max-width:6cm">':eh(c.emp),pr=(D.pr||[]).find(x=>x.n===$('procs').value)||{},
+  ende=`${V(f('loc'),'endereço')}, ${V(f('bai'),'bairro')}, CEP: ${V(f('cep'),'CEP')}, ${eh(cd?cd.n+'-'+cd.uf:$('uf').value)}`,
+  rp=nd===14?`<b>${V(f('rn'),'nome do representante')}</b>, ${V(f('rnac'),'nacionalidade do representante')}, ${V(f('rec'),'estado civil do representante')}, portador(a) ${$('rdt').value==='CNH'?'da CNH':'do RG'} nº ${V(f('rrg'),'RG/CNH do representante')}, CPF nº ${V(f('rcpf'),'CPF do representante')}, residente e domiciliado(a) em ${V(f('rend'),'endereço do representante')}, CEP: ${V(f('rcep'),'CEP do representante')}`:'',
+  cli=nd===14?`<b>${V(f('cli'),'razão social')}</b>, empresa brasileira, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${V(f('doc'),'CNPJ')}, com sede em ${ende}, neste ato representada por ${rp}`:`<b>${V(f('cli'),'nome do cliente')}</b>, ${V(f('nac'),'nacionalidade')}, ${V(f('ec'),'estado civil')}, portador(a) ${$('doct').value==='CNH'?'da CNH':'do RG'} nº ${V(f('rg'),'RG/CNH')}, CPF nº ${V(f('doc'),'CPF')}, com endereço em ${ende}`,
+
   out=`<b>${V(pr.n,'outorgado')}</b>, ${V(pr.nac,'nacionalidade do outorgado')}, ${V(pr.ec,'estado civil do outorgado')}, ${pr.rg?'RG nº '+eh(pr.rg)+' e ':''}CPF nº ${V(pr.cpf,'CPF do outorgado')}, residente e domiciliado(a) em ${V(pr.end,'endereço do outorgado')}, CEP: ${V(pr.cep,'CEP do outorgado')}`,
   emp=`${V(c.emp,'empresa')}`,
   foot=`${V(c.end,'endereço da empresa (Ajustes)')}, CEP: ${V(c.cep,'CEP da empresa (Ajustes)')} - ${V(c.cidade,'cidade da empresa (Ajustes)')}.<br>E-mail: ${eh(c.mail)} · FONE ${eh(c.tel)}`,
-  wrap=(inner,cls)=>`<div class="ctp ct ${cls||''}"><div class="ctmark">${eh(c.emp)}</div><table class="ctw"><thead><tr><td><div class="cthd">${eh(c.emp)}</div></td></tr></thead><tbody><tr><td class="ctb">${inner}</td></tr></tbody><tfoot><tr><td><div class="ctf">${foot}</div></td></tr></tfoot></table></div>`;
+  wrap=(inner,cls)=>`<div class="ctp ct ${cls||''}"><table class="ctw"><thead><tr><td><div class="cthd">${lg}</div></td></tr></thead><tbody><tr><td class="ctb">${inner}</td></tr></tbody><tfoot><tr><td><div class="ctf">${foot}</div></td></tr></tfoot></table></div>`;
  let cn=0;const CL=t=>`<p><b>Cláusula ${++cn}ª.</b> ${t}</p>`;
  const ent=Math.max(+$('ent').value||0,0),np=+$('fp').value,vp=+$('fv').value,ffn=$('ff').value;
  let pg;if($('pag').value==='fin'){if(!np||!vp)V('','parcelas/valor da parcela');
-  pg=`O pagamento será realizado mediante financiamento junto à <b>${V(ffn,'financiadora')}</b>, em ${np||'<span class="bl"></span>'} (${np?numExt(np):''}) parcelas de ${vp?R(vp)+' ('+extenso(vp)+')':'<span class="bl"></span>'}, conforme simulação${ent>0?', com entrada de '+R(ent)+' ('+extenso(ent)+')':''}.`}
+  pg=`O pagamento será realizado mediante financiamento junto à financiadora <b>${V(ffn,'financiadora')}</b>, em ${np||'<span class="bl"></span>'} (${np?numExt(np):''}) parcelas de ${vp?R(vp)+' ('+extenso(vp)+')':'<span class="bl"></span>'}, conforme financiamento aprovado${ent>0?', com entrada de '+R(ent)+' ('+extenso(ent)+')':''}.`}
  else pg='O pagamento será realizado à vista.';
  const pro=`<h2>PROCURAÇÃO PARTICULAR COM PODERES ESPECÍFICOS PARA ELABORAÇÃO E ACOMPANHAMENTO DE PROJETO DE REDE DE DISTRIBUIÇÃO ELÉTRICA E SOLAR</h2>
  <p><b>OUTORGANTE:</b> ${cli};</p><p><b>OUTORGADO:</b> ${out}.</p>
  <p><b>PODERES:</b> Para o foro em geral e em qualquer procedimento administrativo em que o OUTORGANTE seja autor ou réu, assistente ou oponente, em todas as instâncias possíveis, podendo o OUTORGADO agir em seu nome, em conjunto com o OUTORGANTE ou isoladamente, recorrer de decisões, assinar, desistir, discordar, concordar, transigir, arguir impedimentos ou suspeições, dando tudo por bom, firme e valioso, bem como praticar tudo o que em direito for admitido e necessário para o fiel cumprimento do presente mandato e, especialmente, para elaborar, apresentar e/ou acompanhar pedido de vistoria e pedido de ligação perante a concessionária local e instituições de interesse comum.</p>
- <p style="margin-top:24px">${V(loc,'cidade da empresa (Ajustes)')}, ${dt}.</p>
- <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>${nd===14?'CNPJ':'CPF'}: ${V(f('doc'),'CPF/CNPJ')}</div></div>`;
+ <p class="ni" style="margin-top:24px">${lc}, ${dt}.</p>
+ <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>${nd===14?'CNPJ':'CPF'}: ${V(f('doc'),'CPF/CNPJ')}${nd===14?'<br>Representante: '+V(f('rn'),'nome do representante')+' - CPF: '+V(f('rcpf'),'CPF do representante'):''}</div></div>`;
  let html='';
  if(!soProc){
   const mes=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][hoje.getMonth()];
-  const cov=`<div class="ctp ct ctcov"><div class="cthd">${eh(c.emp)}</div><div class="mid"><h1>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INSTALAÇÃO DE PAINÉIS SOLARES<br>CONFORME PROPOSTA</h1><div><h1 style="font-size:20pt;margin:0">CLIENTE:</h1><h1 style="font-size:17pt;margin:0">${V(f('cli'),'nome do cliente').toUpperCase()}</h1></div></div><div><b>${eh(cidN.toUpperCase())}<br>${mes}/${hoje.getFullYear()}</b><div class="ctf">${foot}</div></div></div>`;
+  const cov=`<div class="ctp ct ctcov"><div class="cthd">${lg}</div><div class="mid"><h1>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INSTALAÇÃO DE PAINÉIS SOLARES<br>CONFORME PROPOSTA</h1><div><h1 style="font-size:20pt;margin:0">CLIENTE:</h1><h1 style="font-size:17pt;margin:0">${V(f('cli'),'nome do cliente').toUpperCase()}</h1></div></div><div><b>${cd?eh(cd.n.toUpperCase()):''}<br>${mes}/${hoje.getFullYear()}</b><div class="ctf">${foot}</div></div></div>`;
   const body=`<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS REF. À PROPOSTA Nº ${eh($('pnum').value)}</h2><h2>IDENTIFICAÇÃO DAS PARTES CONTRATANTES</h2>
  <p><b>CONTRATANTE:</b> ${cli};</p>
  <p><b>CONTRATADO:</b> <b>${emp}</b>, com sede na ${V(c.end,'endereço da empresa (Ajustes)')}, CEP: ${V(c.cep,'CEP da empresa (Ajustes)')}, ${V(c.cidade,'cidade da empresa (Ajustes)')}, inscrita no CNPJ sob o nº ${V(c.cnpj,'CNPJ da empresa')}, neste ato representada pelo seu procurador, com procuração em anexo, o(a) Sr(a). ${out}.</p>
@@ -607,12 +628,11 @@ function ctrDoc(soProc){
  ${CL('É dever do CONTRATADO oferecer ao CONTRATANTE a cópia do presente instrumento, contendo todas as especificidades da prestação de serviço contratada.')}
  <h2>DO VALOR DO CONTRATO</h2>
  ${CL(`O presente contrato será remunerado pela quantia de ${R(u.total)} (${extenso(u.total)}). ${pg} Os valores deverão ser pagos por depósito bancário ou por outra forma de pagamento que tenha a prévia concordância entre as partes.`)}
- <h2>DO PRAZO DE EXECUÇÃO DA OBRA</h2>
- ${CL('O CONTRATADO assume o compromisso de executar os serviços conforme as normas e os padrões da concessionária local, observados os prazos estabelecidos pela Resolução Normativa ANEEL nº 1.000, de 7 de dezembro de 2021.')}
- <h2>DA ENERGIZAÇÃO DO OBJETO DO CONTRATO</h2>
- ${CL('Após a conclusão dos serviços de execução da rede, será solicitada à concessionária local a vistoria e a ligação, fornecendo-se nesse momento, caso seja necessário, o as-built da obra.')}
- <p><b>Parágrafo primeiro.</b> Interligação da rede conforme a Resolução Normativa ANEEL nº 1.000, de 7 de dezembro de 2021, art. 88, inciso II: são até 120 dias para a conclusão das obras de interligação.</p>
- <p><b>Parágrafo segundo.</b> Interligação da rede conforme a Resolução Normativa ANEEL nº 1.000, de 7 de dezembro de 2021, art. 91, inciso I: são até 10 dias úteis para a vistoria e a instalação da medição.</p>
+ <h2>DO PROJETO E ENERGIZAÇÃO</h2>
+ ${CL('Após aprovado o projeto e concluídos os serviços de execução do sistema, será solicitada à concessionária local a vistoria e a interligação da rede/sistema, fornecendo-se, nesse momento, caso necessário, o as built da obra.')}
+ <p><b>Parágrafo primeiro.</b> Prazo para aprovação do projeto: 30 (trinta) dias; em caso de reprovação, 10 (dez) dias para reanálise, conforme art. 51, incisos I e II, da Resolução Normativa ANEEL nº 1.000/2021.</p>
+ <p><b>Parágrafo segundo.</b> Prazo para interligação do sistema: 120 (cento e vinte) dias, conforme art. 88, inciso II, da Resolução Normativa ANEEL nº 1.000/2021.</p>
+ <p><b>Parágrafo terceiro.</b> Prazo para instalação da medição, caso seja necessário: 5 (cinco) dias úteis, conforme art. 91, inciso I, da Resolução Normativa ANEEL nº 1.000/2021.</p>
  <h2>DO INADIMPLEMENTO, DO DESCUMPRIMENTO E DA MULTA</h2>
  ${CL('Em caso de inadimplemento por parte do CONTRATANTE quanto ao pagamento do serviço prestado, incidirão sobre o valor do presente instrumento multa pecuniária de 2%, juros de mora de 1% ao mês e correção monetária.')}
  <p><b>Parágrafo único.</b> Em caso de cobrança judicial, serão acrescidas custas processuais e 20% de honorários advocatícios.</p>
@@ -621,16 +641,16 @@ function ctrDoc(soProc){
  ${CL('Caso o CONTRATANTE já tenha realizado o pagamento pelo serviço e, mesmo assim, requeira a rescisão imotivada do presente contrato, terá devolvido o valor pago, deduzindo-se as atividades comprovadamente realizadas, acrescidas de 2% de taxa administrativa.')}
  ${CL('Caso seja o CONTRATADO quem requeira a rescisão imotivada, deverá devolver ao CONTRATANTE a quantia referente aos serviços por ele não prestados, acrescida de 2% de taxa administrativa.')}
  <h2>DAS GARANTIAS DOS MATERIAIS</h2>
- ${CL('Os materiais aplicados, conforme padrão e fornecedores homologados na concessionária, têm garantia de 12 meses contra defeito de fabricação.')}
+ ${CL('Os materiais aplicados, conforme padrão e fornecedores homologados pela ABNT, pelo Inmetro e pela concessionária, têm garantia de acordo com a norma vigente.')}
  ${$('tr').value==='s'?'<p><b>Parágrafo primeiro.</b> Conforme solicitado pelo CONTRATANTE, o transformador será recondicionado dentro das normas e dos padrões exigidos pela concessionária local, com garantia de 12 meses contra defeito de fabricação.</p>':''}
  <h2>DAS CONDIÇÕES GERAIS</h2>
  ${CL('Fica pactuada entre as partes a total inexistência de vínculo trabalhista, não havendo entre CONTRATADO e CONTRATANTE qualquer tipo de relação de subordinação.')}
  <h2>DO FORO</h2>
- ${CL(`Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca de ${V(c.foro||cidN,'foro/cidade da empresa (Ajustes)')}.`)}
+ ${CL(`Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca de ${eh(c.foro||'Teresina-PI')}.`)}
  <p>Por estarem assim justos e contratados, firmam o presente instrumento em duas vias de igual teor, juntamente com duas testemunhas.</p>
- <p style="margin-top:22px">${V(loc,'cidade da empresa (Ajustes)')}, ${dt}.</p>
- <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>CONTRATANTE</div><div><b>${emp}</b><br>CONTRATADO</div></div>
- <p>Testemunha 1: ______________________________________</p><p>Testemunha 2: ______________________________________</p>`;
+ <p class="ni" style="margin-top:22px">${lc}, ${dt}.</p>
+ <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>CONTRATANTE${nd===14?'<br>Representante: '+V(f('rn'),'nome do representante'):''}</div><div><b>${emp}</b><br>CONTRATADO</div></div>
+ <p class="ni">Testemunha 1: ______________________________________</p><p class="ni">Testemunha 2: ______________________________________</p>`;
   html=cov+wrap(body)+wrap(pro,'pgb');
  }else html=wrap(pro);
  $('ctrAv').textContent=falta.length?'Em branco nos documentos: '+falta.join(', ')+'.':'';
@@ -849,7 +869,7 @@ const orcGrava=a=>{
 const campos=()=>[...document.querySelectorAll('#calc input[id],#calc select[id],[data-orc]')].filter(e=>!e.id.startsWith('orc')&&e.type!=='file'&&!e.dataset.cfg);
 const snap=()=>({f:Object.fromEntries(campos().map(e=>[e.id,e.value])),m12:[...document.querySelectorAll('.m12i')].map(e=>e.value),ex:cl(EX)});
 function aplica(sn){$('uf').value=sn.f.uf||$('uf').value;fillCid();
- campos().forEach(e=>{if(e.id==='uf')return;if(sn.f[e.id]!==undefined)e.value=sn.f[e.id];else if(e.dataset.orc){if(e.tagName==='INPUT')e.value='';else if(e.id!=='procs')e.selectedIndex=0}});if(!$('nac').value)$('nac').value='brasileiro(a)';CEPINFO={};['docinfo','cepinfo','geoinfo'].forEach(k=>{$(k).textContent=''});
+ campos().forEach(e=>{if(e.id==='uf')return;if(sn.f[e.id]!==undefined)e.value=sn.f[e.id];else if(e.dataset.orc){if(e.tagName==='INPUT')e.value='';else if(e.id!=='procs')e.selectedIndex=0}});if(!$('nac').value)$('nac').value='brasileiro(a)';if(!$('rnac').value)$('rnac').value='brasileiro(a)';repToggle();CEPINFO={};['docinfo','cepinfo','geoinfo'].forEach(k=>{$(k).textContent=''});
  document.querySelectorAll('.m12i').forEach((e,i)=>e.value=(sn.m12||[])[i]||'');
  EX.length=0;(sn.ex||[]).forEach(x=>EX.push(x));renderEx();modo();calc()}
 function baixa(nome,obj){const u=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
@@ -860,7 +880,7 @@ function orcRender(){const a=orcLer().sort((x,y)=>y.ts-x.ts),cur=a.find(x=>x.id=
  $('orcLista').innerHTML=a.length?a.map(o=>`<div class="it" data-id="${o.id}"><span><b>${esc(o.nome)}</b><br><small>${new Date(o.ts).toLocaleDateString('pt-BR')}${o.kwp?' · '+N(o.kwp,2)+' kWp':''}${o.tot?' · '+R(o.tot):''}</small></span><button class="btn sec" data-a="ab" type="button">Abrir</button><button class="x" data-a="ex" type="button">✕</button></div>`).join(''):'<div class="hint">Nenhum orçamento salvo ainda.</div>'}
 $('orcSalvar').onclick=()=>{const a=orcLer(),nome=($('cli').value||'').trim()||'Sem nome',id=CUR||('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),i=a.findIndex(x=>x.id===id),o={id,nome,ts:Date.now(),criado:i>=0?(a[i].criado||a[i].ts):Date.now(),kwp:ULT&&ULT.kwp,tot:ULT&&ULT.total,snap:snap(),sync:0};
  i>=0?a[i]=o:a.push(o);if(orcGrava(a)){CUR=id;orcRender();uiSync();sincronizar()}};
-$('orcNovo').onclick=()=>{CUR=null;['cli','loc','ent','dsc'].forEach(k=>$(k).value='');document.querySelectorAll('[data-orc]').forEach(e=>{if(e.tagName==='INPUT')e.value='';else if(e.id!=='procs')e.selectedIndex=0});$('nac').value='brasileiro(a)';CEPINFO={};['docinfo','cepinfo','geoinfo','cidinfo'].forEach(k=>{$(k).textContent=''});orcRender();window.scrollTo(0,0)};
+$('orcNovo').onclick=()=>{CUR=null;['cli','loc','ent','dsc'].forEach(k=>$(k).value='');document.querySelectorAll('[data-orc]').forEach(e=>{if(e.tagName==='INPUT')e.value='';else if(e.id!=='procs')e.selectedIndex=0});$('nac').value='brasileiro(a)';$('rnac').value='brasileiro(a)';repToggle();CEPINFO={};['docinfo','cepinfo','geoinfo','cidinfo'].forEach(k=>{$(k).textContent=''});orcRender();window.scrollTo(0,0)};
 $('orcLista').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('[data-id]');if(!b||!r)return;const id=r.dataset.id,a=orcLer();
  if(b.dataset.a==='ab'){const o=a.find(x=>x.id===id);if(o){aplica(o.snap);CUR=id;orcRender();window.scrollTo(0,0)}}
  else if(confirm('Excluir este orçamento?')){orcGrava(a.filter(x=>x.id!==id));if(CUR===id)CUR=null;orcRender()}};
