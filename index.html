@@ -25,6 +25,7 @@ header p{margin:2px 0 0;opacity:.85;font-size:.9rem}
 nav{display:flex;gap:6px;padding:10px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--ln)}
 nav button{flex:1;padding:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;font-size:.95rem}
 nav button.on{background:var(--ac);color:#1d1400;border-color:var(--ac);font-weight:700}
+nav button{font-size:.85rem;padding:10px 4px}
 main{max-width:860px;margin:0 auto;padding:12px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
@@ -51,6 +52,8 @@ tr.sum td{font-weight:700;background:var(--bg)}
 .g12{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g12 input{padding:8px}
 @media(max-width:520px){.g12{grid-template-columns:repeat(3,1fr)}}
 .hint{font-size:.85rem;color:var(--mut);margin:6px 0}
+.hint:empty{display:none}
+.hint.warn{color:#e5a340}
 #prop{display:none}
 @media print{
  header,nav,main,.noprint{display:none!important}
@@ -89,16 +92,42 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
 .gc{border-left:4px solid #e8a317;background:#edf4fc;padding:10px 14px;margin:8px 0;border-radius:6px;font-size:.9rem}
 .big{font-size:2rem;color:#1f5fa8;font-weight:700;margin:4px 0}
 @media print{@page{size:A4;margin:0}.pp{box-shadow:none;margin:0;page-break-after:always;break-inside:avoid;height:1118px;min-height:0;max-height:1118px}.pp:last-child{page-break-after:auto}.cv{height:1100px;max-height:1100px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.ct{font-family:Verdana,Arial,sans-serif;font-size:10.5pt;line-height:1.45;text-align:justify;color:#111}
+.ctp{background:#fff;max-width:794px;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.ctw{width:100%;border-collapse:collapse}.ctw>thead>tr>td,.ctw>tbody>tr>td,.ctw>tfoot>tr>td{padding:0}
+.cthd{text-align:right;font-weight:700;letter-spacing:.2em;color:#1f3f73;padding:26px 56px 8px;font-size:10pt}
+.ctb{padding:0 56px}.ctb h2{font-size:10.5pt;text-align:center;margin:16px 0 6px}.ctb p{margin:7px 0;break-inside:avoid}
+.ctf{font-size:8.5pt;text-align:center;font-weight:700;padding:12px 56px 18px;margin-top:18px;border-top:3px solid #8fb0dc}
+.ct .eq{width:100%;border-collapse:collapse;text-align:center;font-size:10pt;margin:10px 0}.ct .eq th{background:#1f3f73;color:#fff;font-weight:400;padding:3px 6px}.ct .eq td{border:1px solid #ccd;padding:3px 6px}
+.bl{display:inline-block;min-width:9em;border-bottom:1px solid #000}
+.ctcov{min-height:1050px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#1f3f73}
+.ctcov h1{font-size:25pt;line-height:1.5;margin:0 40px}.ctcov .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:90px}
+.ctmark{display:none}.sgn{display:flex;gap:30px;margin:44px 0 10px;text-align:center}.sgn div{flex:1;border-top:1px solid #000;padding-top:4px}
+@media print{.ctmark{display:block;position:fixed;top:42%;left:0;right:0;text-align:center;font-size:80px;letter-spacing:.25em;color:rgba(31,63,115,.07);font-weight:700}
+.ctw>thead{display:table-header-group}.ctw>tfoot{display:table-footer-group}.ctp{box-shadow:none;margin:0}.pgb{page-break-before:always}.ctcov{page-break-after:always}}
 </style>
 </head>
 <body class="auth-lock">
 <header><h1>Proposta de Energia Solar</h1><p>Funciona sem internet. Seus dados ficam salvos neste aparelho.</p></header>
-<nav><button data-t="calc" class="on">Orçamento</button><button data-t="cat">Ajustes e catálogo</button></nav>
+<nav><button data-t="calc" class="on">Orçamento</button><button data-t="ctr">Contrato</button><button data-t="cat">Ajustes e catálogo</button></nav>
 <main>
 <section id="calc" class="on">
  <div class="card"><div class="grid">
-  <div class="full" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"><div><label>Cliente</label><input id="cli" placeholder="Nome do cliente"></div><div><label>Estado</label><select id="uf"></select></div><div><label>Cidade (define a irradiação)</label><select id="cid"></select></div></div>
-  <div class="full"><label>Endereço / sítio</label><input id="loc" placeholder="Endereço"></div>
+  <div class="full"><label>Cliente</label><input id="cli" placeholder="Nome do cliente" autocomplete="name"></div>
+  <div class="adm-only"><label>Nacionalidade</label><input id="nac" data-orc="1" value="brasileiro(a)"></div>
+  <div class="adm-only"><label>Estado civil</label><select id="ec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
+  <div><label>CPF / CNPJ</label><input id="doc" data-orc="1" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"><div class="hint" id="docinfo"></div></div>
+  <div><label>Telefone / WhatsApp</label><input id="tel" data-orc="1" type="tel" inputmode="tel" placeholder="(86) 99999-9999" autocomplete="tel"></div>
+  <div class="adm-only"><label>Documento</label><select id="doct" data-orc="1"><option>RG</option><option>CNH</option></select></div>
+  <div class="adm-only"><label>Nº do RG / CNH</label><input id="rg" data-orc="1" inputmode="numeric" autocomplete="off"></div>
+  <div class="full"><label>E-mail</label><input id="mail" data-orc="1" type="email" inputmode="email" placeholder="cliente@email.com" autocomplete="email"></div>
+  <div><label>CEP</label><input id="cep" data-orc="1" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"><div class="hint" id="cepinfo"></div></div>
+  <div><label>Estado</label><select id="uf"></select></div>
+  <div class="full"><label>Cidade (define a irradiação)</label><select id="cid"></select></div>
+  <div class="full"><label>Endereço / sítio</label><input id="loc" placeholder="Rua/Quadra, nº, complemento"></div>
+  <div class="full"><label>Bairro</label><input id="bai" data-orc="1"></div>
+  <div class="full"><button class="btn sec" id="geo" type="button">📍 Buscar coordenadas pelo endereço</button><div class="hint" id="geoinfo"></div></div>
   <div class="full"><label>Como calcular</label>
    <select id="modo"><option value="kwh">Pelo consumo mensal (kWh)</option><option value="rs">Pelo valor da conta (R$)</option><option value="m12">Pela média dos 12 últimos consumos</option></select></div>
   <div data-m="kwh" class="full"><label>Consumo mensal (kWh)</label><input id="cons" type="number" inputmode="decimal" value="750"></div>
@@ -132,15 +161,36 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
  </div>
 </section>
 
+<section id="ctr">
+ <div class="card"><h3>Contrato e procuração</h3><p class="hint">Usa os dados do orçamento (cliente, potência, valor). Campos em branco saem com linha para preencher à mão.</p><div class="grid">
+  <div><label>Nº da proposta</label><input id="pnum" data-orc="1" readonly placeholder="gerado na proposta"></div>
+  <div><label>Nº do pedido do kit (opcional)</label><input id="ped" data-orc="1"></div>
+  <div class="full"><label>Outorgado / procurador da empresa</label><select id="procs" data-orc="1"></select></div>
+  <div><label>Pagamento</label><select id="pag" data-orc="1"><option value="fin">Financiado</option><option value="vista">À vista</option></select></div>
+  <div><label>Financiadora</label><select id="ff" data-orc="1"></select></div>
+  <div><label>Parcelas</label><input id="fp" data-orc="1" type="number" inputmode="numeric"></div>
+  <div><label>Valor da parcela (R$)</label><input id="fv" data-orc="1" type="number" step="0.01" inputmode="decimal"><input id="fvm" data-orc="1" type="hidden"></div>
+  <div class="full hint" id="fvh"></div>
+  <div class="full"><label>Cláusula do transformador recondicionado</label><select id="tr" data-orc="1"><option value="n">Não incluir</option><option value="s">Incluir (a pedido do cliente)</option></select></div>
+  <div class="full"><button class="btn" id="gCtr" type="button">Gerar contrato (com procuração)</button> <button class="btn sec" id="gPro" type="button">Só a procuração</button></div>
+  <div class="full hint warn" id="ctrAv"></div>
+ </div></div>
+</section>
+
 <section id="cat">
  <div class="card"><h3>Parâmetros de cálculo (ocultos no orçamento)</h3><div class="grid">
   <div><label>Sol pleno (h/dia), vem da cidade</label><input id="hsp" type="number" step="0.1" value="5.5"></div>
   <div><label>Perdas do sistema (%)</label><input id="perd" type="number" value="20"></div>
   <div><label>Painel padrão (não aparece na proposta)</label><select id="pnl"></select></div>
   <div><label>Inversor</label><select id="inv"></select></div>
-  <div><label>Latitude</label><input id="lat" type="number" step="0.01"></div>
-  <div><label>Longitude</label><input id="lon" type="number" step="0.01"></div>
-  <div class="full"><button class="btn sec" id="gps" type="button">Usar minha localização (GPS)</button></div>
+  <div><label>Latitude (graus decimais)</label><input id="lat" data-orc="1" type="number" step="any" inputmode="decimal" placeholder="-5.08921"></div>
+  <div><label>Longitude (graus decimais)</label><input id="lon" data-orc="1" type="number" step="any" inputmode="decimal" placeholder="-42.80193"></div>
+  <div><label>Zona UTM (fuso)</label><input id="utmZ" data-orc="1" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="23"></div>
+  <div><label>Hemisfério</label><select id="utmH" data-orc="1"><option value="S">Sul</option><option value="N">Norte</option></select></div>
+  <div><label>UTM Leste / E (m)</label><input id="utmE" data-orc="1" type="number" step="any" inputmode="decimal"></div>
+  <div><label>UTM Norte / N (m)</label><input id="utmN" data-orc="1" type="number" step="any" inputmode="decimal"></div>
+  <div class="full hint">Datum SIRGAS 2000 / WGS 84. Altere Lat/Long ou UTM e o outro par é recalculado; a cidade e o sol pleno acompanham.</div>
+  <div class="full"><button class="btn sec" id="gps" type="button">Usar minha localização (GPS)</button> <button class="btn sec" id="geo2" type="button">📍 Buscar pelo endereço</button> <button class="btn sec" id="mapa" type="button">Ver no mapa</button></div>
   <div class="full hint" id="cidinfo"></div>
   <div><label>Validade da proposta (dias)</label><input type="number" data-cfg="val"></div>
   <div><label>Degradação anual dos painéis (%)</label><input type="number" step="0.1" data-cfg="deg"></div>
@@ -159,6 +209,11 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
  <h3>Empresa e textos da proposta</h3><div class="grid">
   <div><label>Empresa</label><input data-cfg="emp" data-txt="1"></div><div><label>CNPJ</label><input data-cfg="cnpj" data-txt="1"></div>
   <div><label>Telefone</label><input data-cfg="tel" data-txt="1"></div><div><label>E-mail</label><input data-cfg="mail" data-txt="1"></div>
+  <div class="full"><label>Endereço da sede (rua, nº, bairro) - sai no rodapé dos documentos</label><input data-cfg="end" data-txt="1"></div>
+  <div><label>CEP da sede</label><input data-cfg="cep" data-txt="1" placeholder="64031-085"></div><div><label>Cidade – UF da sede</label><input data-cfg="cidade" data-txt="1" placeholder="Teresina – PI"></div>
+  <div class="full"><label>Foro do contrato (comarca)</label><input data-cfg="foro" data-txt="1" placeholder="Teresina, no estado do Piauí"></div>
+  <div><label>Garantia painéis (contrato)</label><input data-cfg="gpn" data-txt="1"></div><div><label>Garantia inversor (contrato)</label><input data-cfg="ginv" data-txt="1"></div>
+  <div><label>Garantia instalação (contrato)</label><input data-cfg="gins" data-txt="1"></div>
   <div class="full"><label>O que não faz parte da proposta (uma por linha)</label><textarea rows="4" data-cfg="nao" data-txt="1"></textarea></div>
   <div class="full"><label>Garantias (uma por linha)</label><textarea rows="5" data-cfg="gar" data-txt="1"></textarea></div>
  </div></div>
@@ -177,6 +232,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div class="tw"><table id="tt"></table></div><button class="btn sec" data-add="t">+ Faixa</button>
  </div>
  <div class="card"><h3>Tipos de estrutura (kit)</h3><p class="hint">Cada kit atende N módulos. A quantidade de kits é calculada sozinha. Preço 0 gera aviso no orçamento.</p><div class="tw"><table id="ts"></table></div><button class="btn sec" data-add="s">+ Estrutura</button></div>
+ <div class="card"><h3>Outorgados / procuradores (contrato e procuração)</h3><p class="hint">Quem assina pela empresa. Cadastre quantos precisar e escolha o de cada contrato na aba Contrato.</p><div class="tw"><table id="tpr"></table></div><button class="btn sec" data-add="pr">+ Outorgado</button></div>
  <div class="card"><h3>Financiamento (simulação)</h3><p class="hint">Juros calibrados pela proposta 77Sol. Troque pelas taxas reais.</p><div class="tw"><table id="tf"></table></div><button class="btn sec" data-add="f">+ Financiadora</button></div>
  <div class="card"><h3>Painéis</h3><div class="tw"><table id="tp"></table></div><button class="btn sec" data-add="p">+ Painel</button></div>
  <div class="card"><h3>Inversores</h3><div class="tw"><table id="ti"></table></div><button class="btn sec" data-add="i">+ Inversor</button></div>
@@ -241,7 +297,7 @@ Valença do Piauí|PI|-6.40|-41.74|5.7
 Luís Correia|PI|-2.88|-41.67|5.6
 Salvador|BA|-12.97|-38.50|5.4`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],uf:a[1],la:+a[2],lo:+a[3],h:+a[4]}});
 const DEF={
- cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
+ cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,end:'',cep:'',cidade:'',foro:'',gpn:'25 anos',ginv:'5 anos',gins:'1 ano',nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
  t:[{a:1,b:15,v:85},{a:16,b:25,v:75},{a:26,b:35,v:70},{a:36,b:50,v:65},{a:51,b:9999,v:60}],
  c:CID,
  e:[{n:"Ar-condicionado 9.000 BTU",w:800},{n:"Ar-condicionado 12.000 BTU",w:1100},{n:"Ar-condicionado 18.000 BTU",w:1600},
@@ -267,13 +323,14 @@ const DEF={
   {n:"Kit conector MC4 (2 pares)",q:2,r:"f",pr:15,o:"Estimado"}],
  s:[{n:"Cerâmico",g:4,pr:800,o:"Estimado: kit 77Sol R$ 8.220,13 menos painéis, inversor, cabos e MC4"},{n:"Fibrocimento (Madeira)",g:4,pr:0,o:"Preencher"},{n:"Fibrocimento (Metálico)",g:4,pr:0,o:"Preencher"},{n:"Metálico",g:4,pr:0,o:"Preencher"},{n:"Laje",g:4,pr:0,o:"Preencher"},{n:"Solo",g:4,pr:0,o:"Preencher"},{n:"Sem estrutura",g:1,pr:0,o:""}],
  f:[{n:"Santander",i:2.9,p:60,c:90},{n:"Solfácil",i:3.48,p:60,c:90},{n:"Sol Agora",i:3.72,p:60,c:90}],
+ pr:[{n:"Abne Melo dos Santos",nac:"brasileiro",ec:"casado",rg:"",cpf:"768.089.393-49",end:"Quadra 36, Casa 09B, conjunto Renascença II, bairro Renascença, Teresina-PI",cep:"64082-550"}],
  pf:[0.885, 0.917, 0.921, 0.919, 0.937, 0.969, 1.019, 1.109, 1.163, 1.12, 1.069, 0.973]
 };
 let D;const cl=o=>JSON.parse(JSON.stringify(o));
 try{D=JSON.parse(localStorage.getItem('solarcat3'))}catch(e){}
 function fix(){
  if(!D||!D.p||!D.cfg)D=cl(DEF);
- for(const k of ['e','s','f','pf'])if(!D[k])D[k]=cl(DEF[k]);
+ for(const k of ['e','s','f','pf','pr'])if(!D[k])D[k]=cl(DEF[k]);
  if(!D.migr){D.x=D.x.filter(x=>!/Perfil|Grampo|Junção|prisioneiro/i.test(x.n));D.migr=1;
   if(!D.p.some(p=>/Gokin/.test(p.n)))D.p.push(cl(DEF.p[1]));
   if(!D.i.some(p=>/Sungrow/.test(p.n)))D.i.push(cl(DEF.i.find(p=>/Sungrow/.test(p.n))))}
@@ -302,6 +359,7 @@ function catalogo(){
  tabela('ti','i',[['Nome','n'],['kW','kw','','number'],['Rede','f',[['mono','Mono'],['tri','Tri']]],['Preço','pr','','number'],['Fonte / obs.','o']]);
  tabela('tx','x',[['Item','n'],['Qtd','q','','number'],['Regra','r',[['f','fixo'],['p','por painel'],['k','por kWp']]],['Preço un.','pr','','number'],['Fonte / obs.','o']]);
  tabela('ts','s',[['Tipo','n'],['Módulos/kit','g','','number'],['Preço do kit','pr','','number'],['Obs.','o']]);
+ tabela('tpr','pr',[['Nome','n'],['Nacionalidade','nac'],['Estado civil','ec'],['RG','rg'],['CPF','cpf'],['Endereço completo (rua, nº, bairro, cidade-UF)','end'],['CEP','cep']]);
  tabela('tf','f',[['Financiadora','n'],['Juros % a.m.','i','','number'],['Parcelas','p','','number'],['Carência (dias)','c','','number']]);
  $('pf').innerHTML=D.pf.map((v,i)=>`<input type="number" step="any" data-pf="${i}" value="${v}" title="${MS[i]}">`).join('');
  tabela('te','e',[['Equipamento','n'],['Watts','w','','number']]);
@@ -321,7 +379,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.del){D[t.dataset.del].splice(+t.dataset.i,1);save();catalogo()}
  if(t.dataset.add){
   const k=t.dataset.add;
-  D[k].push(k==='p'?{n:"Novo painel",w:550,pr:0,o:""}:k==='i'?{n:"Novo inversor",kw:5,f:"mono",pr:0,o:""}:k==='x'?{n:"Novo item",q:1,r:"f",pr:0,o:""}:k==='e'?{n:"Novo equipamento",w:100}:k==='t'?{a:0,b:0,v:0}:k==='s'?{n:"Nova estrutura",g:4,pr:0,o:""}:k==='f'?{n:"Financiadora",i:3,p:60,c:90}:{n:"Nova cidade",uf:"",la:0,lo:0,h:5});
+  D[k].push(k==='p'?{n:"Novo painel",w:550,pr:0,o:""}:k==='i'?{n:"Novo inversor",kw:5,f:"mono",pr:0,o:""}:k==='x'?{n:"Novo item",q:1,r:"f",pr:0,o:""}:k==='e'?{n:"Novo equipamento",w:100}:k==='t'?{a:0,b:0,v:0}:k==='s'?{n:"Nova estrutura",g:4,pr:0,o:""}:k==='pr'?{n:"Novo outorgado",nac:"brasileiro(a)",ec:"",rg:"",cpf:"",end:"",cep:""}:k==='f'?{n:"Financiadora",i:3,p:60,c:90}:{n:"Nova cidade",uf:"",la:0,lo:0,h:5});
   save();catalogo();
  }
 });
@@ -336,7 +394,7 @@ function selects(){
  renderEx();
  const ev=$('est').value;$('est').innerHTML=D.s.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');if(ev&&D.s[ev])$('est').value=ev;
  const uv=$('uf').value||'PI';$('uf').innerHTML=['PI','MA','CE','BA'].map(u=>`<option ${u===uv?'selected':''}>${u}</option>`).join('');
- fillCid(cv);
+ fillCid(cv);ctrSel();
 }
 
 // Referências regionais B1 residenciais com impostos e COSIP aproximada para consumo de referência próximo de 500 kWh. Ajustáveis na própria tela.
@@ -373,9 +431,213 @@ $('gps').onclick=()=>{
  if(!navigator.geolocation){$('cidinfo').textContent='Este navegador não oferece GPS. Escolha a cidade.';return}
  $('cidinfo').textContent='Buscando localização...';
  navigator.geolocation.getCurrentPosition(p=>{
-  $('lat').value=p.coords.latitude.toFixed(3);$('lon').value=p.coords.longitude.toFixed(3);porCoord();
+  setCoord(p.coords.latitude,p.coords.longitude);
  },()=>{$('cidinfo').textContent='Não consegui o GPS. Ative a localização ou escolha a cidade.'},{timeout:15000,enableHighAccuracy:false});
 };
+
+// ==== cliente / CEP / coordenadas / UTM
+const dg=v=>String(v||'').replace(/\D/g,'');
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function mDoc(v){const a=dg(v).slice(0,14);
+ if(a.length<=11)return a.slice(0,3)+(a.length>3?'.'+a.slice(3,6):'')+(a.length>6?'.'+a.slice(6,9):'')+(a.length>9?'-'+a.slice(9):'');
+ return a.slice(0,2)+'.'+a.slice(2,5)+'.'+a.slice(5,8)+'/'+a.slice(8,12)+(a.length>12?'-'+a.slice(12):'')}
+function mTel(v){const a=dg(v).slice(0,11);if(a.length<3)return a?'('+a:'';const n=a.length>10?5:4;
+ return '('+a.slice(0,2)+') '+a.slice(2,2+n)+(a.length>2+n?'-'+a.slice(2+n):'')}
+const mCep=v=>{const a=dg(v).slice(0,8);return a.slice(0,5)+(a.length>5?'-'+a.slice(5):'')};
+function okCPF(c){if(c.length!==11||/^(\d)\1+$/.test(c))return false;
+ for(let t=9;t<11;t++){let x=0;for(let i=0;i<t;i++)x+=c[i]*(t+1-i);if((x*10%11)%10!=c[t])return false}return true}
+function okCNPJ(c){if(c.length!==14||/^(\d)\1+$/.test(c))return false;
+ for(let t=12;t<14;t++){let x=0,w=t-7;for(let i=0;i<t;i++){x+=c[i]*w--;if(w<2)w=9}if(((x%11)<2?0:11-x%11)!=c[t])return false}return true}
+const rotDoc=()=>{const n=dg($('doc').value).length;return(n===14?'CNPJ ':n===11?'CPF ':'')+$('doc').value};
+$('doc').addEventListener('input',()=>{const e=$('doc');e.value=mDoc(e.value);const a=dg(e.value),h=$('docinfo');
+ e.placeholder='000.000.000-00';h.classList.remove('warn');
+ if(a.length===11||a.length===14){const ok=a.length===11?okCPF(a):okCNPJ(a);h.textContent=ok?'':'⚠ '+(a.length===11?'CPF':'CNPJ')+' inválido, confira os números.';if(!ok)h.classList.add('warn')}
+ else h.textContent=''});
+$('tel').addEventListener('input',()=>{$('tel').value=mTel($('tel').value)});
+
+// UTM (WGS84/SIRGAS2000), séries de Krüger
+const UA=6378137,UF=1/298.257223563,UK0=0.9996,UN=UF/(2-UF),UE=Math.sqrt(UF*(2-UF)),UAA=UA/(1+UN)*(1+UN*UN/4+UN**4/64);
+function ll2utm(lat,lon){
+ const z=Math.floor((lon+180)/6)+1,l0=((z-1)*6-180+3)*Math.PI/180,p=lat*Math.PI/180,l=lon*Math.PI/180-l0,n=UN;
+ const al=[n/2-2*n*n/3+5*n**3/16,13*n*n/48-3*n**3/5,61*n**3/240];
+ const t=Math.sinh(Math.atanh(Math.sin(p))-UE*Math.atanh(UE*Math.sin(p)));
+ const xi=Math.atan2(t,Math.cos(l)),et=Math.atanh(Math.sin(l)/Math.sqrt(1+t*t));
+ let E=et,Nn=xi;al.forEach((a,j)=>{const k=j+1;E+=a*Math.cos(2*k*xi)*Math.sinh(2*k*et);Nn+=a*Math.sin(2*k*xi)*Math.cosh(2*k*et)});
+ return{z,e:500000+UK0*UAA*E,n:UK0*UAA*Nn+(lat<0?1e7:0)}}
+function utm2ll(z,sul,e,nn){
+ const n=UN,be=[n/2-2*n*n/3+37*n**3/96,n*n/48+n**3/15,17*n**3/480],de=[2*n-2*n*n/3-2*n**3,7*n*n/3-8*n**3/5,56*n**3/15];
+ const xp=((sul?nn-1e7:nn))/(UK0*UAA),ep=(e-500000)/(UK0*UAA);let xi=xp,et=ep;
+ be.forEach((b,j)=>{const k=j+1;xi-=b*Math.sin(2*k*xp)*Math.cosh(2*k*ep);et-=b*Math.cos(2*k*xp)*Math.sinh(2*k*ep)});
+ const ch=Math.asin(Math.sin(xi)/Math.cosh(et));let p=ch;de.forEach((d,j)=>{p+=d*Math.sin(2*(j+1)*ch)});
+ const l=((z-1)*6-180+3)*Math.PI/180+Math.atan2(Math.sinh(et),Math.cos(xi));
+ return{la:p*180/Math.PI,lo:l*180/Math.PI}}
+function llUtm(){
+ const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);
+ if(isNaN(la)||isNaN(lo)||Math.abs(la)>84){['utmZ','utmE','utmN'].forEach(k=>$(k).value='');return}
+ const u=ll2utm(la,lo);$('utmZ').value=u.z;$('utmH').value=la<0?'S':'N';$('utmE').value=u.e.toFixed(1);$('utmN').value=u.n.toFixed(1)}
+function utmLl(){
+ const z=+$('utmZ').value,e=parseFloat($('utmE').value),nn=parseFloat($('utmN').value);
+ if(!(z>=1&&z<=60)||isNaN(e)||isNaN(nn))return;
+ const r=utm2ll(z,$('utmH').value==='S',e,nn);setCoord(r.la,r.lo)}
+function setCoord(la,lo){
+ $('lat').value=(+la).toFixed(5);$('lon').value=(+lo).toFixed(5);llUtm();
+ const u0=$('uf').value;porCoord();if($('uf').value!==u0)aplicaPadraoRegional(true)}
+['lat','lon'].forEach(k=>$(k).addEventListener('change',llUtm));
+['utmZ','utmH','utmE','utmN'].forEach(k=>$(k).addEventListener('change',utmLl));
+$('mapa').onclick=()=>{const la=$('lat').value,lo=$('lon').value;if(la===''||lo===''){$('cidinfo').textContent='Sem coordenadas ainda. Busque pelo endereço ou use o GPS.';return}window.open('https://www.google.com/maps?q='+la+','+lo,'_blank','noopener')};
+
+// CEP (ViaCEP)
+let CEPINFO={};
+async function buscaCEP(){
+ const c=dg($('cep').value);if(c.length!==8)return;const st=$('cepinfo');st.classList.remove('warn');
+ if(!navigator.onLine){st.textContent='Sem internet: preencha o endereço manualmente.';return}
+ st.textContent='Buscando CEP...';
+ try{
+  const r=await fetch('https://viacep.com.br/ws/'+c+'/json/'),j=await r.json();
+  if(j.erro){st.textContent='CEP não encontrado.';st.classList.add('warn');CEPINFO={};return}
+  CEPINFO={cidade:j.localidade,uf:j.uf};
+  if(j.logradouro&&!$('loc').value.trim())$('loc').value=j.logradouro;if(j.bairro&&!$('bai').value.trim())$('bai').value=j.bairro;
+  if(!['PI','MA','CE','BA'].includes(j.uf)){st.textContent=j.localidade+'/'+j.uf+': estado fora da lista do app.';st.classList.add('warn');return}
+  if($('uf').value!==j.uf){$('uf').value=j.uf;$('uf').dispatchEvent(new Event('change'))}
+  const i=D.c.findIndex(x=>x.uf===j.uf&&norm(x.n)===norm(j.localidade));
+  if(i>=0){$('cid').value=i;setHsp(i);st.textContent='✓ '+j.localidade+'/'+j.uf}
+  else{st.textContent=j.localidade+'/'+j.uf+' não está no catálogo. Use "Buscar coordenadas" para pegar a cidade mais próxima.';st.classList.add('warn')}
+ }catch(e){st.textContent='Não consegui consultar o CEP agora.';st.classList.add('warn')}}
+$('cep').addEventListener('input',()=>{const e=$('cep'),a=dg(e.value);e.value=mCep(e.value);if(a.length===8)buscaCEP();else $('cepinfo').textContent=''});
+
+// Endereço -> coordenadas (OpenStreetMap / Nominatim)
+let GEOBUSY=false;
+async function buscaCoord(){
+ if(GEOBUSY)return;const st=$('geoinfo');st.classList.remove('warn');
+ const uf=$('uf').value,ci=D.c[$('cid').value],cid=(ci&&ci.n)||CEPINFO.cidade||'',end=$('loc').value.replace(/\bs\/?n\b/ig,'').trim(),cep=dg($('cep').value),T=[];
+ if(end)T.push(['endereço',{q:[end,$('bai').value.trim(),cid,uf,'Brasil'].filter(Boolean).join(', ')}]);
+ if(cep.length===8)T.push(['CEP',{postalcode:cep.slice(0,5)+'-'+cep.slice(5),country:'Brazil'}]);
+ if(cid)T.push(['cidade',{q:cid+', '+uf+', Brasil'}]);
+ if(!T.length){st.textContent='Informe o endereço, o CEP ou escolha a cidade.';st.classList.add('warn');return}
+ if(!navigator.onLine){st.textContent='Sem internet: use o GPS ou digite as coordenadas nos Ajustes.';st.classList.add('warn');return}
+ GEOBUSY=true;['geo','geo2'].forEach(k=>$(k).disabled=true);st.textContent='Buscando coordenadas...';
+ const CID=['city','town','village','municipality','county','state','state_district','region','city_district','hamlet'],BAI=['suburb','neighbourhood','quarter'];
+ try{
+  let ach=null;
+  for(let k=0;k<T.length&&!ach;k++){
+   const[tipo,p]=T[k],u='https://nominatim.openstreetmap.org/search?'+new URLSearchParams(Object.assign({format:'jsonv2',limit:'1',countrycodes:'br','accept-language':'pt-BR',addressdetails:'1'},p));
+   const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();
+   if(a.length)ach={x:a[0],tipo};else if(k<T.length-1)await new Promise(f=>setTimeout(f,1100));
+  }
+  if(!ach){st.textContent='Não encontrei esse endereço. Confira o texto, use o CEP ou o GPS.';st.classList.add('warn');return}
+  const{x,tipo}=ach,la=+x.lat,lo=+x.lon,at=x.addresstype||'';
+  const nivel=(tipo==='cidade'||CID.includes(at))?'centro da cidade (aproximado)':BAI.includes(at)?'bairro (aproximado)':tipo==='CEP'?'pelo CEP':'no endereço';
+  setCoord(la,lo);
+  st.classList.toggle('warn',nivel.includes('aproximado'));
+  st.innerHTML='📍 Encontrado '+nivel+': '+esc(String(x.display_name||'').split(',').slice(0,3).join(','))+'. <a href="https://www.google.com/maps?q='+la+','+lo+'" target="_blank" rel="noopener" style="color:inherit">Ver no mapa</a>'+(nivel.includes('aproximado')?'<br>Para o local exato, use o GPS no sítio ou ajuste as coordenadas nos Ajustes.':'');
+ }catch(e){st.textContent='Não consegui buscar agora (internet ou serviço de mapas indisponível).';st.classList.add('warn')}
+ finally{GEOBUSY=false;['geo','geo2'].forEach(k=>$(k).disabled=false)}}
+$('geo').onclick=buscaCoord;$('geo2').onclick=async()=>{await buscaCoord();$('cidinfo').textContent=$('geoinfo').textContent};
+// ==== fim cliente / coordenadas
+
+// ==== contrato / procuração / nº da proposta
+function eh(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function ctrSel(){const pv=$('procs').value,fv=$('ff').value;
+ $('procs').innerHTML=(D.pr||[]).map(x=>`<option>${eh(x.n)}</option>`).join('')||'<option value="">(cadastre em Ajustes)</option>';if(pv&&(D.pr||[]).some(x=>x.n===pv))$('procs').value=pv;
+ $('ff').innerHTML=D.f.map(x=>`<option>${eh(x.n)}</option>`).join('');if(fv&&D.f.some(x=>x.n===fv))$('ff').value=fv}
+function finAuto(reset){const fi=D.f.find(x=>x.n===$('ff').value);if(!fi||!ULT)return;
+ if(reset||!$('fp').value)$('fp').value=fi.p;
+ const ent=Math.max(+$('ent').value||0,0),v=Math.max(ULT.total-ent,0),np=+$('fp').value||fi.p;
+ $('fv').value=pmt(v,fi.i/100,np,fi.c).toFixed(2);
+ $('fvh').textContent='Simulação: '+R(v)+' financiados a '+N(fi.i,2)+'% a.m., carência de '+fi.c+' dias. Pode ajustar parcelas e valor.'}
+$('ff').addEventListener('change',()=>{$('fvm').value='';finAuto(true)});
+$('fp').addEventListener('input',()=>{$('fvm').value='';finAuto(false)});
+$('fv').addEventListener('input',()=>{$('fvm').value='1'});
+document.querySelector('nav [data-t=ctr]').addEventListener('click',()=>{ctrSel();if($('fvm').value!=='1')finAuto(false)});
+function numProp(){if($('pnum').value)return $('pnum').value;
+ const d=new Date(),p=String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+d.getFullYear();
+ let k={};try{k=JSON.parse(localStorage.getItem('solarpnum'))||{}}catch(e){}
+ let n=(k.d===p?k.n:0)+1;
+ try{orcLer().forEach(o=>{const v=(o.snap&&o.snap.f&&o.snap.f.pnum)||'';if(v.startsWith(p+'.'))n=Math.max(n,+v.slice(p.length+1)+1)})}catch(e){}
+ try{localStorage.setItem('solarpnum',JSON.stringify({d:p,n}))}catch(e){}
+ return $('pnum').value=p+'.'+String(n).padStart(4,'0')}
+function extenso(v){v=Math.round((+v||0)*100);const r=Math.floor(v/100),c=v%100,rs=r?numExt(r)+(r===1?' real':' reais'):'',cs=c?numExt(c)+(c===1?' centavo':' centavos'):'';
+ return rs&&cs?rs+' e '+cs:(rs||cs||'zero real')}
+function numExt(n){if(n===0)return'zero';
+ const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],T=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+ const a=x=>{if(x===100)return'cem';const c=Math.floor(x/100),d=x%100,o=[];if(c)o.push(C[c]);if(d)o.push(d<20?U[d]:T[Math.floor(d/10)]+(d%10?' e '+U[d%10]:''));return o.join(' e ')};
+ const m=Math.floor(n/1000),u=n%1000,o=[];if(m)o.push(m===1?'mil':a(m)+' mil');if(u)o.push(a(u));return o.join(u&&(u<100||u%100===0)&&m?' e ':' ')}
+function ctrDoc(soProc){
+ if(!ADM)return;
+ if(!ULT||!ULT.n){alert('Faça o orçamento antes (consumo e cidade).');return}
+ numProp();ctrSel();if($('fvm').value!=='1')finAuto(false);
+ const c=D.cfg,u=ULT,falta=[],V=(v,nm)=>{if(v)return eh(v);if(!falta.includes(nm))falta.push(nm);return'<span class="bl"></span>'},f=id=>$(id).value.trim(),
+  hoje=new Date(),dt=hoje.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),
+  cp=(c.cidade||'').split(/\s*[–-]\s*/),cidN=cp[0]||'',ufN=cp[1]||'',loc=cidN?cidN+(ufN?' ('+ufN+')':''):'',
+  cd=D.c[$('cid').value],nd=dg($('doc').value).length,pr=(D.pr||[]).find(x=>x.n===$('procs').value)||{},
+  cli=`<b>${V(f('cli'),'nome do cliente')}</b>, ${V(f('nac'),'nacionalidade')}, ${V(f('ec'),'estado civil')}, portador(a) do ${$('doct').value} nº ${V(f('rg'),'RG/CNH')}, ${nd===14?'CNPJ':'CPF'} nº ${V(f('doc'),'CPF/CNPJ')}, com endereço em ${V(f('loc'),'endereço')}, ${V(f('bai'),'bairro')}, CEP: ${V(f('cep'),'CEP')}, ${eh(cd?cd.n+'-'+cd.uf:$('uf').value)}`,
+  out=`<b>${V(pr.n,'outorgado')}</b>, ${V(pr.nac,'nacionalidade do outorgado')}, ${V(pr.ec,'estado civil do outorgado')}, ${pr.rg?'RG nº '+eh(pr.rg)+' e ':''}CPF nº ${V(pr.cpf,'CPF do outorgado')}, residente e domiciliado(a) em ${V(pr.end,'endereço do outorgado')}, CEP: ${V(pr.cep,'CEP do outorgado')}`,
+  emp=`${V(c.emp,'empresa')}`,
+  foot=`${V(c.end,'endereço da empresa (Ajustes)')}, CEP: ${V(c.cep,'CEP da empresa (Ajustes)')} - ${V(c.cidade,'cidade da empresa (Ajustes)')}.<br>E-mail: ${eh(c.mail)} · FONE ${eh(c.tel)}`,
+  wrap=(inner,cls)=>`<div class="ctp ct ${cls||''}"><div class="ctmark">${eh(c.emp)}</div><table class="ctw"><thead><tr><td><div class="cthd">${eh(c.emp)}</div></td></tr></thead><tbody><tr><td class="ctb">${inner}</td></tr></tbody><tfoot><tr><td><div class="ctf">${foot}</div></td></tr></tfoot></table></div>`;
+ let cn=0;const CL=t=>`<p><b>Cláusula ${++cn}ª.</b> ${t}</p>`;
+ const ent=Math.max(+$('ent').value||0,0),np=+$('fp').value,vp=+$('fv').value,ffn=$('ff').value;
+ let pg;if($('pag').value==='fin'){if(!np||!vp)V('','parcelas/valor da parcela');
+  pg=`O pagamento será realizado mediante financiamento junto à <b>${V(ffn,'financiadora')}</b>, em ${np||'<span class="bl"></span>'} (${np?numExt(np):''}) parcelas de ${vp?R(vp)+' ('+extenso(vp)+')':'<span class="bl"></span>'}, conforme simulação${ent>0?', com entrada de '+R(ent)+' ('+extenso(ent)+')':''}.`}
+ else pg='O pagamento será realizado à vista.';
+ const pro=`<h2>PROCURAÇÃO PARTICULAR COM PODERES ESPECÍFICOS PARA ELABORAÇÃO E ACOMPANHAMENTO DE PROJETO DE REDE DE DISTRIBUIÇÃO ELÉTRICA E SOLAR</h2>
+ <p><b>OUTORGANTE:</b> ${cli};</p><p><b>OUTORGADO:</b> ${out}.</p>
+ <p><b>PODERES:</b> Para o foro em geral e em qualquer procedimento administrativo em que o OUTORGANTE seja autor ou réu, assistente ou oponente, em todas as instâncias possíveis, podendo o OUTORGADO agir em seu nome, em conjunto com o OUTORGANTE ou isoladamente, recorrer de decisões, assinar, desistir, discordar, concordar, transigir, arguir impedimentos ou suspeições, dando tudo por bom, firme e valioso, bem como praticar tudo o que em direito for admitido e necessário para o fiel cumprimento do presente mandato e, especialmente, para elaborar, apresentar e/ou acompanhar pedido de vistoria e pedido de ligação perante a concessionária local e instituições de interesse comum.</p>
+ <p style="margin-top:24px">${V(loc,'cidade da empresa (Ajustes)')}, ${dt}.</p>
+ <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>${nd===14?'CNPJ':'CPF'}: ${V(f('doc'),'CPF/CNPJ')}</div></div>`;
+ let html='';
+ if(!soProc){
+  const mes=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][hoje.getMonth()];
+  const cov=`<div class="ctp ct ctcov"><div class="cthd">${eh(c.emp)}</div><div class="mid"><h1>CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INSTALAÇÃO DE PAINÉIS SOLARES<br>CONFORME PROPOSTA</h1><div><h1 style="font-size:20pt;margin:0">CLIENTE:</h1><h1 style="font-size:17pt;margin:0">${V(f('cli'),'nome do cliente').toUpperCase()}</h1></div></div><div><b>${eh(cidN.toUpperCase())}<br>${mes}/${hoje.getFullYear()}</b><div class="ctf">${foot}</div></div></div>`;
+  const body=`<h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS REF. À PROPOSTA Nº ${eh($('pnum').value)}</h2><h2>IDENTIFICAÇÃO DAS PARTES CONTRATANTES</h2>
+ <p><b>CONTRATANTE:</b> ${cli};</p>
+ <p><b>CONTRATADO:</b> <b>${emp}</b>, com sede na ${V(c.end,'endereço da empresa (Ajustes)')}, CEP: ${V(c.cep,'CEP da empresa (Ajustes)')}, ${V(c.cidade,'cidade da empresa (Ajustes)')}, inscrita no CNPJ sob o nº ${V(c.cnpj,'CNPJ da empresa')}, neste ato representada pelo seu procurador, com procuração em anexo, o(a) Sr(a). ${out}.</p>
+ <p><b><i>As partes acima identificadas têm, entre si, justo e acertado o presente Contrato de Prestação de Serviços, que se regerá pelas cláusulas seguintes e pelas condições de preço, forma e prazo de pagamento descritas no presente.</i></b></p>
+ <h2>DO OBJETO DO CONTRATO</h2>
+ ${CL(`O presente contrato tem por objeto a execução de serviços de elaboração de projeto e instalação de sistema solar fotovoltaico, dimensionado para uma demanda de ${N(u.cons)} kWh/mês${f('ped')?', conforme pedido '+eh(f('ped')):''}, com potência de ${N(u.kwp,2)} kWp, a ser instalado no endereço acima mencionado. O projeto e a execução seguirão as normas técnicas da ABNT e da concessionária local, com Responsabilidade Técnica junto ao CFT/CREA, incluindo o fornecimento das plantas planimétricas e dos desenhos da subestação, com discriminação dos equipamentos e materiais necessários.`)}
+ <table class="eq"><tr><th>EQUIP.</th><th>QTD.</th><th>DESCRIÇÃO</th><th>GARANTIAS</th></tr>
+ <tr><td>Painéis</td><td>${String(u.n).padStart(2,'0')}</td><td>Módulos solares de ${eh(u.pn.w)} W</td><td>${V(c.gpn,'garantia dos painéis')}</td></tr>
+ <tr><td>Inversor</td><td>01</td><td>Inversor de ${u.inv?eh(u.inv.kw):'__'} kW</td><td>${V(c.ginv,'garantia do inversor')}</td></tr>
+ <tr><td>Instalação</td><td>01</td><td>Serviço de instalação</td><td>${V(c.gins,'garantia da instalação')}</td></tr></table>
+ ${CL('Não fazem parte do objeto deste contrato: reforço nas estruturas do telhado e/ou coberturas do local da instalação; obras civis de qualquer natureza, como modificação do padrão de entrada e nova instalação elétrica para interligação da rede interna; fundação de concreto para instalação de painéis solares no solo; instalação de malha de aterramento; e reparo ou modificação nas instalações elétricas já existentes.')}
+ <h2>OBRIGAÇÕES DO CONTRATANTE</h2>
+ ${CL('O CONTRATANTE deverá fornecer ao CONTRATADO acesso ao local da obra sempre que necessário para a execução do objeto deste contrato, designando preposto que será avisado quanto ao dia e aos nomes dos colaboradores, com o detalhamento das atividades necessárias.')}
+ ${CL('O CONTRATANTE deverá fornecer ao CONTRATADO todas as informações técnicas construtivas e as potências que serão utilizadas, bem como os dados necessários para a perfeita realização do serviço.')}
+ <h2>OBRIGAÇÕES DO CONTRATADO</h2>
+ ${CL('É dever do CONTRATADO oferecer ao CONTRATANTE a cópia do presente instrumento, contendo todas as especificidades da prestação de serviço contratada.')}
+ <h2>DO VALOR DO CONTRATO</h2>
+ ${CL(`O presente contrato será remunerado pela quantia de ${R(u.total)} (${extenso(u.total)}). ${pg} Os valores deverão ser pagos por depósito bancário ou por outra forma de pagamento que tenha a prévia concordância entre as partes.`)}
+ <h2>DO PRAZO DE EXECUÇÃO DA OBRA</h2>
+ ${CL('O CONTRATADO assume o compromisso de executar os serviços conforme as normas e os padrões da concessionária local, observados os prazos estabelecidos pela Resolução Normativa ANEEL nº 1.000, de 7 de dezembro de 2021.')}
+ <h2>DA ENERGIZAÇÃO DO OBJETO DO CONTRATO</h2>
+ ${CL('Após a conclusão dos serviços de execução da rede, será solicitada à concessionária local a vistoria e a ligação, fornecendo-se nesse momento, caso seja necessário, o as-built da obra.')}
+ <p><b>Parágrafo primeiro.</b> Interligação da rede conforme a Resolução Normativa ANEEL nº 1.000, de 7 de dezembro de 2021, art. 88, inciso II: são até 120 dias para a conclusão das obras de interligação.</p>
+ <p><b>Parágrafo segundo.</b> Interligação da rede conforme a Resolução Normativa ANEEL nº 1.000, de 7 de dezembro de 2021, art. 91, inciso I: são até 10 dias úteis para a vistoria e a instalação da medição.</p>
+ <h2>DO INADIMPLEMENTO, DO DESCUMPRIMENTO E DA MULTA</h2>
+ ${CL('Em caso de inadimplemento por parte do CONTRATANTE quanto ao pagamento do serviço prestado, incidirão sobre o valor do presente instrumento multa pecuniária de 2%, juros de mora de 1% ao mês e correção monetária.')}
+ <p><b>Parágrafo único.</b> Em caso de cobrança judicial, serão acrescidas custas processuais e 20% de honorários advocatícios.</p>
+ ${CL('No caso de descumprimento de qualquer das cláusulas do presente instrumento, a parte que não o cumprir deverá pagar à outra multa de 10% do valor do contrato.')}
+ <h2>DA RESCISÃO IMOTIVADA</h2>
+ ${CL('Caso o CONTRATANTE já tenha realizado o pagamento pelo serviço e, mesmo assim, requeira a rescisão imotivada do presente contrato, terá devolvido o valor pago, deduzindo-se as atividades comprovadamente realizadas, acrescidas de 2% de taxa administrativa.')}
+ ${CL('Caso seja o CONTRATADO quem requeira a rescisão imotivada, deverá devolver ao CONTRATANTE a quantia referente aos serviços por ele não prestados, acrescida de 2% de taxa administrativa.')}
+ <h2>DAS GARANTIAS DOS MATERIAIS</h2>
+ ${CL('Os materiais aplicados, conforme padrão e fornecedores homologados na concessionária, têm garantia de 12 meses contra defeito de fabricação.')}
+ ${$('tr').value==='s'?'<p><b>Parágrafo primeiro.</b> Conforme solicitado pelo CONTRATANTE, o transformador será recondicionado dentro das normas e dos padrões exigidos pela concessionária local, com garantia de 12 meses contra defeito de fabricação.</p>':''}
+ <h2>DAS CONDIÇÕES GERAIS</h2>
+ ${CL('Fica pactuada entre as partes a total inexistência de vínculo trabalhista, não havendo entre CONTRATADO e CONTRATANTE qualquer tipo de relação de subordinação.')}
+ <h2>DO FORO</h2>
+ ${CL(`Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca de ${V(c.foro||cidN,'foro/cidade da empresa (Ajustes)')}.`)}
+ <p>Por estarem assim justos e contratados, firmam o presente instrumento em duas vias de igual teor, juntamente com duas testemunhas.</p>
+ <p style="margin-top:22px">${V(loc,'cidade da empresa (Ajustes)')}, ${dt}.</p>
+ <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>CONTRATANTE</div><div><b>${emp}</b><br>CONTRATADO</div></div>
+ <p>Testemunha 1: ______________________________________</p><p>Testemunha 2: ______________________________________</p>`;
+  html=cov+wrap(body)+wrap(pro,'pgb');
+ }else html=wrap(pro);
+ $('ctrAv').textContent=falta.length?'Em branco nos documentos: '+falta.join(', ')+'.':'';
+ $('prop').innerHTML=`<div class="noprint" style="margin-bottom:12px;padding:8px"><button class="btn" onclick="window.print()">Imprimir / salvar PDF</button> <button class="btn sec" onclick="$('prop').style.display='none';window.scrollTo(0,0)">Fechar</button>${falta.length?'<div class="hint warn">Em branco (linha para preencher à mão): '+eh(falta.join(', '))+'.</div>':''}</div>`+html;
+ $('prop').style.display='block';$('prop').scrollIntoView()}
+$('gCtr').onclick=()=>ctrDoc(false);$('gPro').onclick=()=>ctrDoc(true);
+// ==== fim contrato
 
 function modo(){
  const m=$('modo').value;
@@ -410,6 +672,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.exdel!==undefined){EX.splice(+t.dataset.exdel,1);renderEx();calc()}
  if(t.id==='addex'){const e0=D.e[0]||{n:'Outro',w:500};EX.push({p:D.e[0]?'0':'',n:e0.n,w:e0.w,q:1,h:2,d:30});renderEx();calc()}
 });
+let FB=null,USER=null,sincOcupado=false,EQ=[],CRIAR=false,SOLN=0,LOGIN_FORCED=false;
 let ADM=false;try{ADM=localStorage.getItem('solaradmin')==='1'}catch(e){}
 let ULT=null;
 function calc(){
@@ -504,7 +767,7 @@ function roi(u){const c=D.cfg,{pr,cp}=perfil(u),a0=fioAno0();
  const npv=r=>fl.reduce((a,v,k)=>a+v/Math.pow(1+r,k),0);let lo=0,hi=5;for(let k=0;k<60;k++){const m=(lo+hi)/2;npv(m)>0?lo=m:hi=m}
  return{s,pay,sal,tir:lo*100,vpl:npv(c.desc/100),e1:fl[1]}}
 $('gera').onclick=()=>{
- if(!ULT||!ULT.n)return;
+ if(!ULT||!ULT.n)return;numProp();
  const u=ULT,c=D.cfg,r=roi(u),hoje=new Date(),fm=d=>d.toLocaleDateString('pt-BR'),ate=new Date(+hoje+c.val*864e5);
  const sf=D.pf.reduce((a,b)=>a+b,0)/12||1,pr=D.pf.map(f=>u.gera*f/sf),cp=u.mi.map(v=>v+u.extra),ar=u.n*(u.pn.ar||2.7);
  const T=(h,rows)=>`<div class="tw"><table><tr>${h.map((x,i)=>`<th${i?' class="r"':''}>${x}</th>`).join('')}</tr>${rows.map(w=>`<tr>${w.map((x,i)=>`<td${i?' class="r"':''}>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -514,15 +777,15 @@ $('gera').onclick=()=>{
   evo=(()=>{const o=[],a0=fioAno0();for(let an=Math.min(a0,2029);an<=2029;an++){const fp=fioPct(an)/100,kk=Math.pow(1-c.deg/100,Math.max(an-a0,0)),mq=simula(cp,pr.map(v=>v*kk),u.tar,fp,u),e1=mq.reduce((q,z)=>q+z.en,0)/12,f1=mq.reduce((q,z)=>q+z.fio,0)/12,s1=mq.reduce((q,z)=>q+z.sem,0)/12+cos,t1=e1+f1+cos;
    o.push([an>=2029?'2029 em diante*':an,N(fp*100)+'%',R(e1),R(f1),R(cos),R(t1),N(s1?100-t1/s1*100:0)+'%'])}return o})(),cs=en+fio+cos,ca=sem+cos,pc=ca?cs/ca*100:0,cd=D.c[$('cid').value];
  const K=(b,t)=>`<div><b>${b}</b><span>${t}</span></div>`,cli=$('cli').value||'-';
- const hd=t=>`<div class="ph"><span>${c.emp}</span><span>${t}</span></div>`,ft=`<div class="pf2">${c.emp} · CNPJ ${c.cnpj} · ${c.tel} · ${c.mail}</div>`;
+ const hd=t=>`<div class="ph"><span>${c.emp}</span><span>${t}</span></div>`,ft=`<div class="pf2">${c.emp} · CNPJ ${c.cnpj} · ${c.tel} · ${c.mail}${c.end?'<br>'+c.end+(c.cep?', CEP '+c.cep:'')+(c.cidade?' - '+c.cidade:''):''}</div>`;
  const gar=c.gar.split('\n').filter(x=>x.trim()).map(l=>{const i=l.indexOf(':'),k=i>0?l.slice(0,i):'',t=i>0?l.slice(i+1).trim():l,ik=/instal/i.test(k)?'ins':/m[oó]dulo/i.test(k)?'gmod':/inversor/i.test(k)?'ginv':/estrutura/i.test(k)?'gest':'';return `<div class="gi">${ik?`<img src="${ICO[ik]}">`:''}<div>${k?`<h4>${k}</h4>`:''}<p>${t}</p></div></div>`}).join(''),
  NI=(c.nao||'').split('\n').filter(x=>x.trim()),
  IT=(ik,d,q)=>`<div class="it">${ik?`<img src="${ICO[ik]}">`:'<div class="ck">✓</div>'}<span>${d}</span><b>${q}</b></div>`,
  ent=Math.min(Math.max(+$('ent').value||0,0),u.total),fin=u.total-ent,cab=Math.max(25,Math.ceil(u.n*3.5/5)*5),mc4=2*Math.ceil(u.n/4);
  $('prop').innerHTML=`
  <div class="noprint" style="margin-bottom:12px;padding:8px"><button class="btn" onclick="window.print()">Imprimir / salvar PDF</button> <button class="btn sec" onclick="$('prop').style.display='none';window.scrollTo(0,0)">Fechar</button></div>
- <div class="pp cv"><div class="cvt"><h1>Seu projeto de<br>energia solar</h1><p>Proposta emitida: ${fm(hoje)}<br>Cliente: <b>${cli}</b><br>Proposta válida até ${fm(ate)}</p></div><div class="cvp"></div><div class="cvf"><div class="cvq">Último passo para garantir a sua economia e o futuro da sua família</div><b>${c.emp}</b>${c.mail} · ${c.tel}</div></div>
- <div class="pp">${hd('Dimensionamento do sistema')}<div class="pb"><h2>Dados do seu sistema</h2><p class="hint">Cliente: ${cli}${[$('loc').value,cd&&cd.n+'/'+cd.uf].filter(Boolean).map(x=>' · '+x).join('')}</p>
+ <div class="pp cv"><div class="cvt"><h1>Seu projeto de<br>energia solar</h1><p>Proposta nº ${$('pnum').value}<br>Proposta emitida: ${fm(hoje)}<br>Cliente: <b>${cli}</b><br>Proposta válida até ${fm(ate)}</p></div><div class="cvp"></div><div class="cvf"><div class="cvq">Último passo para garantir a sua economia e o futuro da sua família</div><b>${c.emp}</b>${c.mail} · ${c.tel}</div></div>
+ <div class="pp">${hd('Dimensionamento do sistema')}<div class="pb"><h2>Dados do seu sistema</h2><p class="hint">Cliente: ${cli}${[$('doc').value&&rotDoc(),[$('loc').value,$('bai').value].filter(Boolean).join(', '),$('cep').value&&'CEP '+$('cep').value,cd&&cd.n+'/'+cd.uf].filter(Boolean).map(x=>' · '+x).join('')}${($('tel').value||$('mail').value)?'<br>Contato: '+[$('tel').value,$('mail').value].filter(Boolean).map(esc).join(' · '):''}${($('lat').value&&$('lon').value)?'<br>Local da instalação: '+esc($('lat').value)+', '+esc($('lon').value):''}</p>
  <div class="kp">${K(N(u.kwp,2)+' kWp','Potência do sistema')}${K(N(u.cons)+' kWh','Consumo mensal')}${K(N(ar,1)+' m²','Área ocupada (estimada)')}${K(N(u.gera)+' kWh','Produção mensal')}${K(N(u.gera*12)+' kWh','Produção anual')}${K(u.es.n,'Tipo de estrutura')}</div>
  <h3>Produção x consumo</h3>${svgBars(u.mi,pr,cp)}
  ${T(['Mês','Consumo inicial','Consumo projetado','Produção','Diferença'],MS.map((m,i)=>[m,N(u.mi[i])+' kWh',N(cp[i])+' kWh',N(pr[i])+' kWh',N(pr[i]-cp[i])+' kWh']))}</div>${ft}</div>
@@ -552,7 +815,7 @@ $('gera').onclick=()=>{
  ${T(['Ano','Fio B cobrado','Energia (taxa mínima)','Fio B','COSIP','Conta com o sistema','Economia'],evo)}
  <p class="hint">*A partir de 2029 a regra será definida pela ANEEL (art. 17 da Lei 14.300). Por prudência, consideramos ${N(fioPct(2029))}% do Fio B. Os valores são estimativas e mudam com a tarifa, a geração e a regra vigente.</p>
  <p class="hint">Geração, retorno e financiamento são estimativas e variam com clima, sombreamento, orientação do telhado, tarifa e condições da financiadora.</p>
- <div class="sg"><div><div class="ln"></div><b>${c.emp}</b><span>CNPJ ${c.cnpj}</span></div><div><div class="ln"></div><b>${cli==='-'?'Cliente':cli}</b><span>Cliente</span></div></div></div>${ft}</div>`;
+ <div class="sg"><div><div class="ln"></div><b>${c.emp}</b><span>CNPJ ${c.cnpj}</span></div><div><div class="ln"></div><b>${cli==='-'?'Cliente':cli}</b><span>${$('doc').value?rotDoc():'Cliente'}</span></div></div></div>${ft}</div>`;
  $('prop').style.display='block';
  $('prop').scrollIntoView();
 };
@@ -583,10 +846,10 @@ const orcGrava=a=>{
   return true
  }catch(e){alert('Não foi possível salvar (armazenamento cheio ou bloqueado). Exporte um backup.');return false}
 };
-const campos=()=>[...document.querySelectorAll('#calc input[id],#calc select[id]')].filter(e=>!e.id.startsWith('orc')&&e.type!=='file'&&!e.dataset.cfg);
+const campos=()=>[...document.querySelectorAll('#calc input[id],#calc select[id],[data-orc]')].filter(e=>!e.id.startsWith('orc')&&e.type!=='file'&&!e.dataset.cfg);
 const snap=()=>({f:Object.fromEntries(campos().map(e=>[e.id,e.value])),m12:[...document.querySelectorAll('.m12i')].map(e=>e.value),ex:cl(EX)});
 function aplica(sn){$('uf').value=sn.f.uf||$('uf').value;fillCid();
- campos().forEach(e=>{if(e.id!=='uf'&&sn.f[e.id]!==undefined)e.value=sn.f[e.id]});
+ campos().forEach(e=>{if(e.id==='uf')return;if(sn.f[e.id]!==undefined)e.value=sn.f[e.id];else if(e.dataset.orc){if(e.tagName==='INPUT')e.value='';else if(e.id!=='procs')e.selectedIndex=0}});if(!$('nac').value)$('nac').value='brasileiro(a)';CEPINFO={};['docinfo','cepinfo','geoinfo'].forEach(k=>{$(k).textContent=''});
  document.querySelectorAll('.m12i').forEach((e,i)=>e.value=(sn.m12||[])[i]||'');
  EX.length=0;(sn.ex||[]).forEach(x=>EX.push(x));renderEx();modo();calc()}
 function baixa(nome,obj){const u=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
@@ -597,7 +860,7 @@ function orcRender(){const a=orcLer().sort((x,y)=>y.ts-x.ts),cur=a.find(x=>x.id=
  $('orcLista').innerHTML=a.length?a.map(o=>`<div class="it" data-id="${o.id}"><span><b>${esc(o.nome)}</b><br><small>${new Date(o.ts).toLocaleDateString('pt-BR')}${o.kwp?' · '+N(o.kwp,2)+' kWp':''}${o.tot?' · '+R(o.tot):''}</small></span><button class="btn sec" data-a="ab" type="button">Abrir</button><button class="x" data-a="ex" type="button">✕</button></div>`).join(''):'<div class="hint">Nenhum orçamento salvo ainda.</div>'}
 $('orcSalvar').onclick=()=>{const a=orcLer(),nome=($('cli').value||'').trim()||'Sem nome',id=CUR||('o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),i=a.findIndex(x=>x.id===id),o={id,nome,ts:Date.now(),criado:i>=0?(a[i].criado||a[i].ts):Date.now(),kwp:ULT&&ULT.kwp,tot:ULT&&ULT.total,snap:snap(),sync:0};
  i>=0?a[i]=o:a.push(o);if(orcGrava(a)){CUR=id;orcRender();uiSync();sincronizar()}};
-$('orcNovo').onclick=()=>{CUR=null;['cli','loc','ent','dsc'].forEach(k=>$(k).value='');orcRender();window.scrollTo(0,0)};
+$('orcNovo').onclick=()=>{CUR=null;['cli','loc','ent','dsc'].forEach(k=>$(k).value='');document.querySelectorAll('[data-orc]').forEach(e=>{if(e.tagName==='INPUT')e.value='';else if(e.id!=='procs')e.selectedIndex=0});$('nac').value='brasileiro(a)';CEPINFO={};['docinfo','cepinfo','geoinfo','cidinfo'].forEach(k=>{$(k).textContent=''});orcRender();window.scrollTo(0,0)};
 $('orcLista').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('[data-id]');if(!b||!r)return;const id=r.dataset.id,a=orcLer();
  if(b.dataset.a==='ab'){const o=a.find(x=>x.id===id);if(o){aplica(o.snap);CUR=id;orcRender();window.scrollTo(0,0)}}
  else if(confirm('Excluir este orçamento?')){orcGrava(a.filter(x=>x.id!==id));if(CUR===id)CUR=null;orcRender()}};
@@ -614,19 +877,19 @@ $('orcImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  $('orcCfgSt').textContent=localStorage.getItem('solarcolab')?'Configuração do administrador carregada.':(/^https?:$/.test(location.protocol)?'Atenção: entre com seu e-mail e senha (botão Entrar no topo) para baixar a configuração do administrador.':'Atenção: importe a configuração enviada pelo administrador antes de fazer orçamentos.');
  const impCfg=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.p||!j.cfg)throw 0;D=j;fix();save();localStorage.setItem('solarcolab','1');alert('Configuração atualizada.');location.reload()}catch(x){alert('Arquivo de configuração inválido.')}};
  $('orcCfgImp').onchange=impCfg;$('orcCfgImpA').onchange=impCfg}
-function aplicaPapel(){const a=ADM,tab=document.querySelector('nav [data-t="cat"]');
+function aplicaPapel(){const a=ADM,tab=document.querySelector('nav [data-t="cat"]'),tab2=document.querySelector('nav [data-t="ctr"]');
  $('orcCfgColab').style.display=a?'none':'';$('orcCfgAdmin').style.display=a?'':'none';
- tab.style.display=a?'':'none';
+ tab.style.display=a?'':'none';tab2.style.display=a?'':'none';
  let st=$('orcPapelCss');if(!st){st=document.createElement('style');st.id='orcPapelCss';document.head.appendChild(st)}
- st.textContent=a?'':'#cat{display:none!important}';
- if(!a&&$('cat').classList.contains('on'))document.querySelector('nav [data-t="calc"]').click();calc()}
+ st.textContent=a?'':'#cat,#ctr,.adm-only{display:none!important}';
+ if(!a&&($('cat').classList.contains('on')||$('ctr').classList.contains('on')))document.querySelector('nav [data-t="calc"]').click();calc()}
 aplicaPapel();
 orcRender();
 
 // ===== Firebase: login, sincronização offline-first e equipe =====
 const FB_CFG={apiKey:"AIzaSyCxlw8t-O1hCuYuoXZXURvd4Kva4QseDt4",authDomain:"proposta-solar-7db31.firebaseapp.com",projectId:"proposta-solar-7db31",storageBucket:"proposta-solar-7db31.firebasestorage.app",messagingSenderId:"456574826523",appId:"1:456574826523:web:3da7382df979cbf82920be"};
 const FBV='13.3.0',ADMIN_EMAIL='abnemelo.eng@gmail.com';
-let FB=null,USER=null,sincOcupado=false,EQ=[],CRIAR=false,SOLN=0,LOGIN_FORCED=false;
+
 const fbOK=()=>/^https?:$/.test(location.protocol);
 const ehAdmin=()=>!!(USER&&USER.email&&USER.email.toLowerCase()===ADMIN_EMAIL);
 const pend=()=>orcLer().filter(o=>!o.sync||o.sync<o.ts);
