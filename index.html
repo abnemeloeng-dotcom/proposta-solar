@@ -95,14 +95,15 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
 
 .ct{font-family:Arial,'Liberation Sans',Helvetica,sans-serif;font-size:12pt;line-height:1.5;text-align:justify;color:#000}
 .ctp{background:#fff;width:210mm;max-width:100%;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25);box-sizing:border-box}
-.ctw{width:100%;border-collapse:collapse}.ctw>thead>tr>td,.ctw>tbody>tr>td,.ctw>tfoot>tr>td{padding:0}
+.ctw{width:100%;border-collapse:collapse}.ctw>thead>tr>td,.ctw>tbody>tr>td,.ctw>tfoot>tr>td{padding:0;border:0;text-align:inherit}
 .cthd{text-align:right;font-weight:700;color:#1f3f73;padding:1cm 2cm .8cm 3cm;font-size:11pt;line-height:1.2;min-height:1.4cm}.cthd img{display:inline-block;vertical-align:middle}
-.ctw>tbody>tr>td.ctb{padding:0 2cm 0 3cm}.ctb h2{font-size:12pt;text-align:center;margin:18pt 0 6pt;text-indent:0;break-after:avoid}.ctb p{margin:0 0 6pt;text-indent:1.25cm;break-inside:avoid}.ctb p.ni{text-indent:0}
+.ctw>tbody>tr>td.ctb{padding:0 2cm 0 3cm;text-align:justify}.ctb h2{font-size:12pt;font-weight:700;text-align:center;margin:18pt 0 6pt;text-indent:0;break-after:avoid}.ctb p{margin:0 0 6pt;text-indent:1.25cm;text-align:justify;break-inside:avoid}.ctb p.nin{text-indent:0}.kt{break-inside:avoid}
+.prc h2{margin:0 0 18pt}.prc p{margin:0;line-height:1.5}.prc p.pdt{margin-top:24pt}.prc .psg{margin-top:36pt;text-align:center;line-height:1}
 .ctf{font-size:9pt;line-height:1.3;text-align:center;font-weight:700;padding:8pt 2cm 1cm 3cm;margin-top:14pt;border-top:2px solid #8fb0dc}
-.ct .eq{width:100%;border-collapse:collapse;text-align:center;font-size:10pt;line-height:1.3;margin:8pt 0 12pt}.ct .eq th{background:#1f3f73;color:#fff;font-weight:400;padding:3px 6px}.ct .eq td{border:1px solid #999;padding:3px 6px}
+.ct .eq{width:100%;border-collapse:collapse;text-align:center;font-size:10pt;line-height:1.3;margin:8pt 0 12pt}.ct .eq th{background:#1f3f73;color:#fff;font-weight:400;padding:3px 6px;text-align:center}.ct .eq td{border:1px solid #999;padding:3px 6px;text-align:center}
 .bl{display:inline-block;min-width:9em;border-bottom:1px solid #000}
 .ctcov{min-height:297mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#1f3f73}
-.ctcov h1{font-size:22pt;line-height:1.4;margin:0 2cm 0 3cm}.ctcov .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:80px}
+.ctcov h1{font-size:22pt;font-weight:700;line-height:1.4;margin:0 2cm 0 3cm}.ctcov .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:80px}
 .sgn{display:flex;gap:30px;margin:40px 0 10px;text-align:center;line-height:1.3}.sgn div{flex:1;border-top:1px solid #000;padding-top:4px}
 @media screen and (max-width:820px){.ctw>tbody>tr>td.ctb,.cthd,.ctf{padding-left:5vw;padding-right:5vw}.ctcov h1{margin:0 5vw}}
 @media print{.ctw>thead{display:table-header-group}.ctw>tfoot{display:table-footer-group}.ctp{box-shadow:none;margin:0;width:auto}.pgb{page-break-before:always}.ctcov{box-sizing:border-box;height:288mm;min-height:0;overflow:hidden;page-break-after:always}}
@@ -117,6 +118,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div class="full"><label>Cliente</label><input id="cli" placeholder="Nome do cliente" autocomplete="name"></div>
   <div class="adm-only pf-only"><label>Nacionalidade</label><input id="nac" data-orc="1" value="brasileiro(a)"></div>
   <div class="adm-only pf-only"><label>Estado civil</label><select id="ec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
+  <div class="full adm-only pf-only"><label>Profissão</label><input id="prof" data-orc="1"></div>
   <div><label>CPF / CNPJ</label><input id="doc" data-orc="1" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"><div class="hint" id="docinfo"></div></div>
   <div><label>Telefone / WhatsApp</label><input id="tel" data-orc="1" type="tel" inputmode="tel" placeholder="(86) 99999-9999" autocomplete="tel"></div>
   <div class="adm-only pf-only"><label>Documento</label><select id="doct" data-orc="1"><option>RG</option><option>CNH</option></select></div>
@@ -174,6 +176,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div class="full" style="display:none"><label>Cláusula do transformador recondicionado</label><select id="tr" data-orc="1"><option value="n">Não incluir</option><option value="s">Incluir (a pedido do cliente)</option></select></div>
   <div class="full" id="repBox" style="display:none"><h4 style="margin:6px 0">Representante da pessoa jurídica ("neste ato representada por")</h4><div class="grid">
    <div class="full"><label>Nome do representante</label><input id="rn" data-orc="1"></div>
+   <div class="full"><label>Profissão do representante</label><input id="rprof" data-orc="1"></div>
    <div><label>Nacionalidade</label><input id="rnac" data-orc="1" value="brasileiro(a)"></div>
    <div><label>Estado civil</label><select id="rec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
    <div><label>CPF</label><input id="rcpf" data-orc="1" inputmode="numeric" placeholder="000.000.000-00"></div>
@@ -334,7 +337,7 @@ const DEF={
   {n:"Kit conector MC4 (2 pares)",q:2,r:"f",pr:15,o:"Estimado"}],
  s:[{n:"Cerâmico",g:4,pr:800,o:"Estimado: kit 77Sol R$ 8.220,13 menos painéis, inversor, cabos e MC4"},{n:"Fibrocimento (Madeira)",g:4,pr:0,o:"Preencher"},{n:"Fibrocimento (Metálico)",g:4,pr:0,o:"Preencher"},{n:"Metálico",g:4,pr:0,o:"Preencher"},{n:"Laje",g:4,pr:0,o:"Preencher"},{n:"Solo",g:4,pr:0,o:"Preencher"},{n:"Sem estrutura",g:1,pr:0,o:""}],
  f:[{n:"Santander",i:2.9,p:60,c:90},{n:"Solfácil",i:3.48,p:60,c:90},{n:"Sol Agora",i:3.72,p:60,c:90}],
- pr:[{n:"Abne Melo dos Santos",nac:"brasileiro",ec:"casado",rg:"",cpf:"768.089.393-49",end:"Quadra 36, Casa 09B, conjunto Renascença II, bairro Renascença, Teresina-PI",cep:"64082-550"}],
+ pr:[{n:"Abne Melo dos Santos",nac:"brasileiro",ec:"casado",prof:"",rg:"",cpf:"768.089.393-49",end:"Quadra 36, Casa 09B, conjunto Renascença II, bairro Renascença, Teresina-PI",cep:"64082-550"}],
  pf:[0.885, 0.917, 0.921, 0.919, 0.937, 0.969, 1.019, 1.109, 1.163, 1.12, 1.069, 0.973]
 };
 let D;const cl=o=>JSON.parse(JSON.stringify(o));
@@ -370,7 +373,7 @@ function catalogo(){
  tabela('ti','i',[['Nome','n'],['kW','kw','','number'],['Rede','f',[['mono','Mono'],['tri','Tri']]],['Preço','pr','','number'],['Fonte / obs.','o']]);
  tabela('tx','x',[['Item','n'],['Qtd','q','','number'],['Regra','r',[['f','fixo'],['p','por painel'],['k','por kWp']]],['Preço un.','pr','','number'],['Fonte / obs.','o']]);
  tabela('ts','s',[['Tipo','n'],['Módulos/kit','g','','number'],['Preço do kit','pr','','number'],['Obs.','o']]);
- tabela('tpr','pr',[['Nome','n'],['Nacionalidade','nac'],['Estado civil','ec'],['RG','rg'],['CPF','cpf'],['Endereço completo (rua, nº, bairro, cidade-UF)','end'],['CEP','cep']]);
+ tabela('tpr','pr',[['Nome','n'],['Nacionalidade','nac'],['Estado civil','ec'],['Profissão','prof'],['RG','rg'],['CPF','cpf'],['Endereço completo (rua, nº, bairro, cidade-UF)','end'],['CEP','cep']]);
  tabela('tf','f',[['Financiadora','n'],['Juros % a.m.','i','','number'],['Parcelas','p','','number'],['Carência (dias)','c','','number']]);
  $('pf').innerHTML=D.pf.map((v,i)=>`<input type="number" step="any" data-pf="${i}" value="${v}" title="${MS[i]}">`).join('');
  tabela('te','e',[['Equipamento','n'],['Watts','w','','number']]);
@@ -390,7 +393,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.del){D[t.dataset.del].splice(+t.dataset.i,1);save();catalogo()}
  if(t.dataset.add){
   const k=t.dataset.add;
-  D[k].push(k==='p'?{n:"Novo painel",w:550,pr:0,o:""}:k==='i'?{n:"Novo inversor",kw:5,f:"mono",pr:0,o:""}:k==='x'?{n:"Novo item",q:1,r:"f",pr:0,o:""}:k==='e'?{n:"Novo equipamento",w:100}:k==='t'?{a:0,b:0,v:0}:k==='s'?{n:"Nova estrutura",g:4,pr:0,o:""}:k==='pr'?{n:"Novo outorgado",nac:"brasileiro(a)",ec:"",rg:"",cpf:"",end:"",cep:""}:k==='f'?{n:"Financiadora",i:3,p:60,c:90}:{n:"Nova cidade",uf:"",la:0,lo:0,h:5});
+  D[k].push(k==='p'?{n:"Novo painel",w:550,pr:0,o:""}:k==='i'?{n:"Novo inversor",kw:5,f:"mono",pr:0,o:""}:k==='x'?{n:"Novo item",q:1,r:"f",pr:0,o:""}:k==='e'?{n:"Novo equipamento",w:100}:k==='t'?{a:0,b:0,v:0}:k==='s'?{n:"Nova estrutura",g:4,pr:0,o:""}:k==='pr'?{n:"Novo outorgado",nac:"brasileiro(a)",ec:"",prof:"",rg:"",cpf:"",end:"",cep:""}:k==='f'?{n:"Financiadora",i:3,p:60,c:90}:{n:"Nova cidade",uf:"",la:0,lo:0,h:5});
   save();catalogo();
  }
 });
@@ -584,15 +587,15 @@ function ctrDoc(soProc){
  if(!ADM)return;
  if(!ULT||!ULT.n){alert('Faça o orçamento antes (consumo e cidade).');return}
  numProp();ctrSel();if($('fvm').value!=='1')finAuto(false);
- const c=D.cfg,u=ULT,falta=[],V=(v,nm)=>{if(v)return eh(v);if(!falta.includes(nm))falta.push(nm);return'<span class="bl"></span>'},f=id=>$(id).value.trim(),
+ const c=D.cfg,u=ULT,falta=[],V=(v,nm)=>{if(v&&String(v).trim())return eh(String(v).trim());if(!falta.includes(nm))falta.push(nm);return'<span class="bl"></span>'},f=id=>$(id).value.trim(),
   hoje=new Date(),dt=hoje.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),
   cp=(c.cidade||'').split(/\s*[–-]\s*/),cidN=cp[0]||'',ufN=cp[1]||'',loc=cidN?cidN+(ufN?' ('+ufN+')':''):'',
   cd=D.c[$('cid').value],nd=dg($('doc').value).length,lc=V(cd?cd.n+' ('+cd.uf+')':'','município do cliente'),lg=c.logo?'<img src="'+c.logo+'" alt="" style="max-height:1.8cm;max-width:6cm">':eh(c.emp),pr=(D.pr||[]).find(x=>x.n===$('procs').value)||{},
   ende=`${V(f('loc'),'endereço')}, ${V(f('bai'),'bairro')}, CEP: ${V(f('cep'),'CEP')}, ${eh(cd?cd.n+'-'+cd.uf:$('uf').value)}`,
-  rp=nd===14?`<b>${V(f('rn'),'nome do representante')}</b>, ${V(f('rnac'),'nacionalidade do representante')}, ${V(f('rec'),'estado civil do representante')}, portador(a) ${$('rdt').value==='CNH'?'da CNH':'do RG'} nº ${V(f('rrg'),'RG/CNH do representante')}, CPF nº ${V(f('rcpf'),'CPF do representante')}, residente e domiciliado(a) em ${V(f('rend'),'endereço do representante')}, CEP: ${V(f('rcep'),'CEP do representante')}`:'',
-  cli=nd===14?`<b>${V(f('cli'),'razão social')}</b>, empresa brasileira, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${V(f('doc'),'CNPJ')}, com sede em ${ende}, neste ato representada por ${rp}`:`<b>${V(f('cli'),'nome do cliente')}</b>, ${V(f('nac'),'nacionalidade')}, ${V(f('ec'),'estado civil')}, portador(a) ${$('doct').value==='CNH'?'da CNH':'do RG'} nº ${V(f('rg'),'RG/CNH')}, CPF nº ${V(f('doc'),'CPF')}, com endereço em ${ende}`,
+  rp=nd===14?`<b>${V(f('rn'),'nome do representante')}</b>, ${V(f('rnac'),'nacionalidade do representante')}, ${V(f('rec'),'estado civil do representante')}${f('rprof')?', '+eh(f('rprof')):''}, portador(a) ${$('rdt').value==='CNH'?'da CNH':'do RG'} nº ${V(f('rrg'),'RG/CNH do representante')}, CPF nº ${V(f('rcpf'),'CPF do representante')}, residente e domiciliado(a) em ${V(f('rend'),'endereço do representante')}, CEP: ${V(f('rcep'),'CEP do representante')}`:'',
+  cli=nd===14?`<b>${V(f('cli'),'razão social')}</b>, empresa brasileira, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${V(f('doc'),'CNPJ')}, com sede em ${ende}, neste ato representada por ${rp}`:`<b>${V(f('cli'),'nome do cliente')}</b>, ${V(f('nac'),'nacionalidade')}, ${V(f('ec'),'estado civil')}${f('prof')?', '+eh(f('prof')):''}, portador(a) ${$('doct').value==='CNH'?'da CNH':'do RG'} nº ${V(f('rg'),'RG/CNH')}, CPF nº ${V(f('doc'),'CPF')}, com endereço em ${ende}`,
 
-  out=`<b>${V(pr.n,'outorgado')}</b>, ${V(pr.nac,'nacionalidade do outorgado')}, ${V(pr.ec,'estado civil do outorgado')}, ${pr.rg?'RG nº '+eh(pr.rg)+' e ':''}CPF nº ${V(pr.cpf,'CPF do outorgado')}, residente e domiciliado(a) em ${V(pr.end,'endereço do outorgado')}, CEP: ${V(pr.cep,'CEP do outorgado')}`,
+  out=`<b>${V(pr.n,'outorgado')}</b>, ${V(pr.nac,'nacionalidade do outorgado')}, ${V(pr.ec,'estado civil do outorgado')}${pr.prof?', '+eh(pr.prof):''}, ${pr.rg?'RG nº '+eh(pr.rg)+' e ':''}CPF nº ${V(pr.cpf,'CPF do outorgado')}, residente e domiciliado(a) em ${V(pr.end,'endereço do outorgado')}, CEP: ${V(pr.cep,'CEP do outorgado')}`,
   emp=`${V(c.emp,'empresa')}`,
   foot=`${V(c.end,'endereço da empresa (Ajustes)')}, CEP: ${V(c.cep,'CEP da empresa (Ajustes)')} - ${V(c.cidade,'cidade da empresa (Ajustes)')}.<br>E-mail: ${eh(c.mail)} · FONE ${eh(c.tel)}`,
   wrap=(inner,cls)=>`<div class="ctp ct ${cls||''}"><table class="ctw"><thead><tr><td><div class="cthd">${lg}</div></td></tr></thead><tbody><tr><td class="ctb">${inner}</td></tr></tbody><tfoot><tr><td><div class="ctf">${foot}</div></td></tr></tfoot></table></div>`;
@@ -601,11 +604,19 @@ function ctrDoc(soProc){
  let pg;if($('pag').value==='fin'){if(!np||!vp)V('','parcelas/valor da parcela');
   pg=`O pagamento será realizado mediante financiamento junto à financiadora <b>${V(ffn,'financiadora')}</b>, em ${np||'<span class="bl"></span>'} (${np?numExt(np):''}) parcelas de ${vp?R(vp)+' ('+extenso(vp)+')':'<span class="bl"></span>'}, conforme financiamento aprovado${ent>0?', com entrada de '+R(ent)+' ('+extenso(ent)+')':''}.`}
  else pg='O pagamento será realizado à vista.';
- const pro=`<h2>PROCURAÇÃO PARTICULAR COM PODERES ESPECÍFICOS PARA ELABORAÇÃO E ACOMPANHAMENTO DE PROJETO DE REDE DE DISTRIBUIÇÃO ELÉTRICA E SOLAR</h2>
- <p><b>OUTORGANTE:</b> ${cli};</p><p><b>OUTORGADO:</b> ${out}.</p>
- <p><b>PODERES:</b> Para o foro em geral e em qualquer procedimento administrativo em que o OUTORGANTE seja autor ou réu, assistente ou oponente, em todas as instâncias possíveis, podendo o OUTORGADO agir em seu nome, em conjunto com o OUTORGANTE ou isoladamente, recorrer de decisões, assinar, desistir, discordar, concordar, transigir, arguir impedimentos ou suspeições, dando tudo por bom, firme e valioso, bem como praticar tudo o que em direito for admitido e necessário para o fiel cumprimento do presente mandato e, especialmente, para elaborar, apresentar e/ou acompanhar pedido de vistoria e pedido de ligação perante a concessionária local e instituições de interesse comum.</p>
- <p class="ni" style="margin-top:24px">${lc}, ${dt}.</p>
- <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>${nd===14?'CNPJ':'CPF'}: ${V(f('doc'),'CPF/CNPJ')}${nd===14?'<br>Representante: '+V(f('rn'),'nome do representante')+' - CPF: '+V(f('rcpf'),'CPF do representante'):''}</div></div>`;
+ const cpU=eh(cd?cd.n+'/'+cd.uf:$('uf').value),conc=({PI:'Equatorial Piauí',MA:'Equatorial Maranhão',CE:'Enel Ceará',BA:'Neoenergia Coelba'})[$('uf').value],
+  idD=(t,n)=>(t==='CNH'?'da Carteira Nacional de Habilitação (CNH) nº ':'da cédula de identidade RG nº ')+n,
+  pq=(nome,nac,ec,prof,dtp,rgv,cpfv,ender)=>`<b>${nome}</b>, ${nac}, ${ec}${prof?', '+eh(prof):''}, ${rgv?'portador(a) '+idD(dtp,rgv)+' e inscrito(a)':'inscrito(a)'} no CPF sob o nº ${cpfv}, residente e domiciliado(a) em ${ender}`,
+  endP=`${V(f('loc'),'endereço')}, Bairro ${V(f('bai'),'bairro')}, ${cpU}, CEP ${V(f('cep'),'CEP')}`,
+  repP=nd===14?pq(V(f('rn'),'nome do representante'),V(f('rnac'),'nacionalidade do representante'),V(f('rec'),'estado civil do representante'),f('rprof'),$('rdt').value,V(f('rrg'),'RG/CNH do representante'),V(f('rcpf'),'CPF do representante'),V(f('rend'),'endereço do representante')+', CEP '+V(f('rcep'),'CEP do representante')):'',
+  outg=nd===14?`<b>${V(f('cli'),'razão social')}</b>, empresa brasileira, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${V(f('doc'),'CNPJ')}, com sede em ${endP}, neste ato representada por ${repP}`:pq(V(f('cli'),'nome do cliente'),V(f('nac'),'nacionalidade'),V(f('ec'),'estado civil'),f('prof'),$('doct').value,V(f('rg'),'RG/CNH'),V(f('doc'),'CPF'),endP),
+  otg=pq(V(pr.n,'outorgado'),V(pr.nac,'nacionalidade do outorgado'),V(pr.ec,'estado civil do outorgado'),pr.prof,'RG',pr.rg?eh(pr.rg):'',V(pr.cpf,'CPF do outorgado'),V(pr.end,'endereço do outorgado')+', CEP '+V(pr.cep,'CEP do outorgado'));
+ const pro=`<div class="prc"><h2>PROCURAÇÃO PARTICULAR</h2>
+ <p><b>OUTORGANTE:</b> ${outg}.</p>
+ <p><b>OUTORGADO:</b> ${otg}.</p>
+ <p><b>PODERES:</b> Pelo presente instrumento particular de procuração, o Outorgante nomeia e constitui como seu bastante procurador o Outorgado acima qualificado, a quem confere amplos poderes para representá-${nd===14?'la':'lo(a)'} perante a concessionária de energia elétrica${conc?' '+conc:' local'} e demais instituições de interesse comum, podendo elaborar, apresentar e acompanhar projeto de sistema de geração distribuída, requerer vistoria e ligação, assinar termos de responsabilidade, recorrer de decisões, desistir, concordar, transigir e praticar todos os demais atos necessários ao fiel cumprimento deste mandato.</p>
+ <p class="nin pdt">${cpU}, ${dt}.</p>
+ <div class="psg">${V(f('cli'),'nome do cliente')}${nd===14?'<br>Representante: '+V(f('rn'),'nome do representante'):''}</div></div>`;
  let html='';
  if(!soProc){
   const mes=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'][hoje.getMonth()];
@@ -645,12 +656,12 @@ function ctrDoc(soProc){
  ${$('tr').value==='s'?'<p><b>Parágrafo primeiro.</b> Conforme solicitado pelo CONTRATANTE, o transformador será recondicionado dentro das normas e dos padrões exigidos pela concessionária local, com garantia de 12 meses contra defeito de fabricação.</p>':''}
  <h2>DAS CONDIÇÕES GERAIS</h2>
  ${CL('Fica pactuada entre as partes a total inexistência de vínculo trabalhista, não havendo entre CONTRATADO e CONTRATANTE qualquer tipo de relação de subordinação.')}
- <h2>DO FORO</h2>
+ <div class="kt"><h2>DO FORO</h2>
  ${CL(`Para dirimir quaisquer controvérsias oriundas do presente contrato, as partes elegem o foro da comarca de ${eh(c.foro||'Teresina-PI')}.`)}
  <p>Por estarem assim justos e contratados, firmam o presente instrumento em duas vias de igual teor, juntamente com duas testemunhas.</p>
- <p class="ni" style="margin-top:22px">${lc}, ${dt}.</p>
+ <p class="nin" style="margin-top:22px">${lc}, ${dt}.</p>
  <div class="sgn"><div><b>${V(f('cli'),'nome do cliente')}</b><br>CONTRATANTE${nd===14?'<br>Representante: '+V(f('rn'),'nome do representante'):''}</div><div><b>${emp}</b><br>CONTRATADO</div></div>
- <p class="ni">Testemunha 1: ______________________________________</p><p class="ni">Testemunha 2: ______________________________________</p>`;
+ <p class="nin">Testemunha 1: ______________________________________</p><p class="nin">Testemunha 2: ______________________________________</p></div>`;
   html=cov+wrap(body)+wrap(pro,'pgb');
  }else html=wrap(pro);
  $('ctrAv').textContent=falta.length?'Em branco nos documentos: '+falta.join(', ')+'.':'';
