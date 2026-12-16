@@ -815,7 +815,7 @@ function distribui(kw){
  const alvo=kw*1000,q=[1,0,0,0,0,5,1,1],fix=EQP.map((e,i)=>$('qt'+i).value!=='');
  EQP.forEach((e,i)=>{if(fix[i])q[i]=+$('qt'+i).value});
  const tot=()=>q.reduce((s,n,i)=>s+n*EQP[i][2],0);
- for(let go=true;go;){go=false;for(const i of[1,0,3,2,7,1,6,4]){if(!fix[i]&&q[i]<EQP[i][4]&&tot()+EQP[i][2]<=alvo){q[i]++;go=true}}}
+ for(let k=1;k===1||(k<=8&&alvo-tot()>200);k++)for(let go=true;go;){go=false;for(const i of[1,0,3,2,7,1,6,4]){if(!fix[i]&&q[i]<EQP[i][4]*k&&tot()+EQP[i][2]<=alvo){q[i]++;go=true}}}
  if(!fix[5])q[5]=Math.max(1,q[5]+Math.round((alvo-tot())/13));
  return q}
 const TX={"C13": "MICROGERAÇÃO DISTRIBUIDA UTILIZANDO UM SISTEMA SOLAR FOTOVOLTAICO DE 7,44kWp CONECTADO À REDE DE ENERGIA ELÉTRICA DE BAIXA TENSÃO EM 220V CARACTERIZADO COMO AUTOCONSUMO REMOTO", "B211": "O presente memorial técnico descritivo tem como objetivo apresentar a metodologia utilizada para elaboração e apresentação à EQUATORIAL DISTRIBUIÇÃO PIAUÍ, dos documentos mínimos necessários, em conformidade com a REN 1000, com o PRODIST Módulo 3, com REH 3171, com a NT.00020 e com as normas técnicas de bombeiros do estado do PI, nacionais (ABNT) ou internacionais (europeia e americana), para SOLICITAÇÃO DO ORÇAMENTO DE CONEXÃO de uma microgeração distribuída conectada à rede de distribuição de energia elétrica através sistema SOLAR FOTOVOLTAICO de 7,44 kWp, composto por 12 Painéis Fotovoltaicos, com 1 Inversor(es) de 6 kW caracterizado como AUTOCONSUMO REMOTO.", "B356": "A unidade consumidora será ligada em ramal de ligação em baixa tensão, através de um circuito monofásico à 03 condutores, sendo condutor FASE de diâmetro nominal 6,00 mm² e condutor NEUTRO de diâmetro nominal 6,00 mm² com tensão de atendimento em 220V derivado de uma rede aérea de distribuição secundária da EQUATORIAL ENERGIA no estado do Piauí.", "B480": "A ramal de entrada da unidade consumidora foi feito através de um circuito monofásica à (02) dois condutores, sendo (01) um condutor FASE de diâmetro nominal 6mm² e 01(um) condutor NEUTRO de diâmetro nominal 6mm² em 220V.", "B527": "O sistema SOLAR FOTOVOLTAICO , será composto por 12 módulos  fotovoltaicos, 1 Inversor(es) de 6 kW, proteção CC e CA, estruturas de fixação. A potência nominal total é de 7,44 kWp para uma produção anual de 8755,75 kWh com distribuida em uma área de 32,41m². Modalidade de conexão à rede de alimentação será em rede baixa tensão monofásica com tensão de fornecimento de 220V.", "B558": "No sistema SOLAR FOTOVOLTAICO , será utilizado inversor SUNGROW modelo, SG6.0RS-L2 que possui potência nominal de 6kW. A injeção será feita na rede de distruição da concessionária."};
@@ -833,7 +833,7 @@ function memDados(){
  V.I282=need(f('utmE'),'UTM X');V.O282=need(f('utmN'),'UTM Y');
  const q=distribui(Math.round(.9*u.n*pn.w)/1000);let ci=0,kva=0,dd=0,dm=0;
  EQP.forEach(([,r,p,hd],i)=>{const c=q[i]*p/1000;V['H'+r]=q[i];V['I'+r]=+c.toFixed(3);V['L'+r]=+(c/.92).toFixed(2);V['P'+r]=+(c*hd).toFixed(3);V['R'+r]=+(c*hd*30).toFixed(2);ci+=c;kva+=c/.92;dd+=c*hd;dm+=c*hd*30});
- Object.assign(V,{I325:+ci.toFixed(2),L325:+kva.toFixed(2),P325:+dd.toFixed(2),R325:+dm.toFixed(2),I349:ano,I350:Math.round(ano/12*100)/100});mes.forEach((m,i)=>V['I'+(337+i)]=m);
+ Object.assign(V,{I325:+ci.toFixed(2),L325:+kva.toFixed(2),P325:+dd.toFixed(2),R325:+dm.toFixed(2),});const tab2=ULT.m==='m12'?ULT.mi:mes,t2=Math.round(tab2.reduce((a,b)=>a+b,0)*100)/100;V.I349=t2;V.I350=Math.round(t2/12*100)/100;tab2.forEach((m,i)=>V['I'+(337+i)]=m);
  V.B211=TX.B211.replace('7,44 kWp',br(kwp)+' kWp').replace('12 Painéis',u.n+' Painéis').replace('de 6 kW','de '+inv+' kW').replace('AUTOCONSUMO REMOTO',modal);
  let t356=TX.B356.replace(/6,00 mm²/g,br(cabo)+' mm²'),t480=TX.B480.replace(/6mm²/g,cabo+'mm²');
  if(tri){t356=t356.replace('monofásico à 03 condutores, sendo condutor FASE','trifásico, sendo condutores FASE').replace('em 220V','em 380/220V');t480=t480.replace('monofásica à (02) dois condutores, sendo (01) um condutor FASE','trifásica à (04) quatro condutores, sendo (03) três condutores FASE').replace('em 220V','em 380/220V')}
@@ -848,10 +848,10 @@ function memDados(){
   pmx=m.startsWith('R5')?{3:3.3,4:4.4,5:5.5,6:6,7:7.7,8:8}[inv]:m.startsWith('R6')?Math.min(10,+(inv*1.1).toFixed(1)):inv,
   part=!bk?'':m.startsWith('MIC')||m.endsWith('TL-X2')||m.endsWith('RS')?50:m.endsWith('K-D')?120:100;
  Object.assign(V,{J564:need(iv.fab,'fabricante do inversor'),J565:need(m,'modelo do inversor'),J566:1,J568:inv,J569:bk?en[4]/1000:'',J570:bk?en[2]:'',J571:bk?Math.max(...en[0]):'',J572:bk?+iv.mppt.split('-')[1]:'',J573:bk?en[3]:'',J574:part,J575:bk?en[0].length:'',J576:bk?en[0].length:'',J578:inv,J579:pmx,J580:iv.ica||'',J581:220,J582:'60',J583:ca[0],J584:ca[1],J585:iv.dht?iv.dht+' %':'',J586:iv.fp||'',J587:tri?5:3,J588:iv.ef?iv.ef/100:''});
- return{V,miss,ci}}
+ return{V,miss,ci,decl:Math.round(.9*u.n*pn.w)/1000}}
 $('gMem').onclick=async()=>{
  if(!ADM)return;if(!ULT||!ULT.n||!ULT.inv){alert('Faça o orçamento antes (consumo, cidade e inversor).');return}
- const{V,miss,ci}=memDados();$('prjAv').textContent='Carga da Tabela 3: '+ci.toFixed(2)+' kW.'+(miss.length?' Em branco no Memorial: '+miss.join(', ')+'.':'');
+ const{V,miss,ci,decl}=memDados();$('prjAv').textContent='Carga da Tabela 3: '+ci.toFixed(2)+' kW (declarada: '+decl.toFixed(2)+' kW).'+(Math.abs(ci-decl)>0.1?' Diferença acima de 0,1 kW: revise os equipamentos.':'')+(miss.length?' Em branco no Memorial: '+miss.join(', ')+'.':'');
  try{const a=document.createElement('a');a.href=URL.createObjectURL((await anexoXlsx(V,MEM_B64)).blob);a.download='Memorial_'+(f=>f||'cliente')($('cli').value).replace(/[^A-Za-z0-9]+/g,'_')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
  catch(e){$('prjAv').textContent='Não consegui gerar o arquivo ('+e.message+').'}};
 function anexoDados(){
