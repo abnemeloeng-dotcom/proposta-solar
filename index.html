@@ -116,6 +116,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
 <section id="calc" class="on">
  <div class="card"><div class="grid">
   <div class="full"><label>Cliente</label><input id="cli" placeholder="Nome do cliente" autocomplete="name"></div>
+  <div class="full adm-only"><label>RG / CPF do cliente (PDF ou foto)</label><input type="file" accept=".pdf,image/*" id="aRg"><label>Comprovante de endereço (PDF ou foto)</label><input type="file" accept=".pdf,image/*" id="aEnd"></div>
   <div class="adm-only pf-only"><label>Nacionalidade</label><input id="nac" data-orc="1" value="brasileiro(a)"></div>
   <div class="adm-only pf-only"><label>Estado civil</label><select id="ec" data-orc="1"><option value=""></option><option>solteiro(a)</option><option>casado(a)</option><option>em união estável</option><option>divorciado(a)</option><option>viúvo(a)</option></select></div>
   <div class="full adm-only pf-only"><label>Profissão</label><input id="prof" data-orc="1"></div>
@@ -208,6 +209,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div class="full"><label>Módulo que será instalado (documentos)</label><select id="paindoc" data-orc="1"></select></div>
   <div class="full"><label>Qtd. de UCs que recebem os créditos (Formulário ANEEL)</label><input id="nucs" data-orc="1" type="number" min="0" placeholder="0"></div>
   <div class="full hint" id="prjCalc"></div>
+  <div class="full adm-only"><label>Documento do engenheiro (PDF ou foto)</label><input type="file" accept=".pdf,image/*" id="aEng"><label>ART (PDF ou foto)</label><input type="file" accept=".pdf,image/*" id="aArt"><label>Datasheet do inversor (PDF ou foto)</label><input type="file" accept=".pdf,image/*" id="aInv"><label>Datasheet das placas (PDF ou foto)</label><input type="file" accept=".pdf,image/*" id="aPla"><div class="hint">Os anexos do engenheiro e os datasheets ficam salvos neste navegador. Troque o datasheet se mudar o equipamento.</div></div>
   <div class="full"><button class="btn" id="gAnexo" type="button">Baixar Anexo I (.xlsx)</button> <button class="btn sec" id="gAnexoPdf" type="button">Baixar Anexo I (PDF)</button></div>
   <div class="full"><button class="btn" id="gUg" type="button">Baixar Unidades Geradoras (.xlsx)</button> <button class="btn sec" id="gUgPdf" type="button">Baixar Unidades Geradoras (PDF)</button></div>
   <div class="full"><button class="btn" id="gAn" type="button">Baixar Formulário ANEEL (.xlsx)</button> <button class="btn sec" id="gAnPdf" type="button">Baixar Formulário ANEEL (PDF)</button></div>
@@ -216,6 +218,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div class="full"><button class="btn" id="gMem" type="button">Baixar Memorial Descritivo (.xlsx)</button> <button class="btn sec" id="gMemPdf" type="button">Memorial Descritivo (PDF)</button><label>Foto da fachada para o PDF (opcional)</label><input type="file" accept="image/*" id="fFach"><label>Foto do medidor para o PDF (opcional)</label><input type="file" accept="image/*" id="fMed"></div>
   <div><label>Strings (diagramas)</label><select id="nstr" data-orc="1"><option value="2">2 strings</option><option value="1">1 string</option></select></div>
   <div class="full"><button class="btn" id="gDiagDxf" type="button">Diagramas (DXF)</button> <button class="btn sec" id="gDiagPdf" type="button">Diagramas (PDF)</button></div>
+  <div class="full adm-only"><label>Pasta do processo</label><div id="pasta"></div><button class="btn" id="gZip" type="button">Baixar tudo (ZIP)</button><div class="hint" id="zipAv"></div></div>
   <div class="full hint warn" id="prjAv"></div>
   <div class="full hint" id="prjVer"></div>
  </div></div>
@@ -536,6 +539,12 @@ function utmLl(){
  const z=+$('utmZ').value,e=parseFloat($('utmE').value),nn=parseFloat($('utmN').value);
  if(!(z>=1&&z<=60)||isNaN(e)||isNaN(nn))return;
  const r=utm2ll(z,$('utmH').value==='S',e,nn);setCoord(r.la,r.lo)}
+// sem Lat/Long, aproveita as coordenadas digitadas no campo do poste
+function coordSync(){
+ const m=$('poste').value.match(/(-?\d{1,2}\.\d{3,})\s*[,; ]\s*(-?\d{1,3}\.\d{3,})/);
+ if(m&&(!$('lat').value||!$('lon').value)){$('lat').value=m[1];$('lon').value=m[2]}
+ if($('lat').value&&(!$('utmE').value||!$('utmN').value))llUtm()}
+$('poste').addEventListener('change',coordSync);
 function setCoord(la,lo){
  $('lat').value=(+la).toFixed(5);$('lon').value=(+lo).toFixed(5);llUtm();
  const u0=$('uf').value;porCoord();if($('uf').value!==u0)aplicaPadraoRegional(true)}
@@ -834,10 +843,10 @@ async function memHtml(V,fotos){
   T=(e,n)=>[...e.getElementsByTagName('*')].filter(x=>x.localName===n),A=(e,n)=>e&&e.getAttribute(n),
   sh=X('xl/worksheets/sheet1.xml'),st=X('xl/styles.xml'),ss=T(X('xl/sharedStrings.xml'),'si').map(x=>T(x,'t').map(t=>t.textContent).join('')),
   list=(p,c)=>[...T(st,p)[0].children].filter(x=>x.localName===c),fonts=list('fonts','font'),fills=list('fills','fill'),borders=list('borders','border'),xfs=list('cellXfs','xf'),
-  k=.67*4/3,cw=Array(21).fill(9.14),rh=Array(774).fill(12.75),col=r=>[...r.match(/[A-Z]+/)[0]].reduce((a,c)=>a*26+c.charCodeAt()-64,0);
+  z=.885,k=z*4/3,cw=Array(21).fill(9.14),rh=Array(774).fill(12.75),col=r=>[...r.match(/[A-Z]+/)[0]].reduce((a,c)=>a*26+c.charCodeAt()-64,0);
  T(sh,'col').forEach(c=>{for(let i=+A(c,'min');i<=Math.min(+A(c,'max'),20);i++)cw[i]=A(c,'hidden')==='1'?0:+A(c,'width')});
  T(sh,'row').forEach(r=>{const n=+A(r,'r');if(n<774)rh[n]=A(r,'hidden')==='1'?0:+(A(r,'ht')||12.75)});
- const xs=[0,0],ys=[0,0];for(let i=1;i<=20;i++)xs[i+1]=xs[i]+Math.trunc(cw[i]*7+5)*.67;for(let i=1;i<774;i++)ys[i+1]=ys[i]+rh[i]*k;
+ const xs=[0,0],ys=[0,0];for(let i=1;i<=20;i++)xs[i+1]=xs[i]+Math.trunc(cw[i]*7+5)*z;for(let i=1;i<774;i++)ys[i+1]=ys[i]+rh[i]*k;
  const brk=[1,...T(T(sh,'rowBreaks')[0],'brk').map(b=>+A(b,'id')),773],merge=new Map(),skip=new Set();
  T(sh,'mergeCell').forEach(m=>{const[a,b]=A(m,'ref').split(':'),r1=+a.match(/\d+/),r2=+b.match(/\d+/);merge.set(a,[col(b),r2]);for(let r=r1;r<=r2;r++)for(let c=col(a);c<=col(b);c++)skip.add(r+':'+c)});
  const pages=brk.slice(1).map(()=>''),put=(row,h)=>{const p=brk.findIndex((b,i)=>i&&row<=b)-1;if(p>=0)pages[p]+=h(ys[brk[p]+1])},esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -850,15 +859,15 @@ async function memHtml(V,fotos){
    j={center:'center',centerContinuous:'center',right:'flex-end'}[h]||'flex-start';
   put(r,y0=>`<div style="position:absolute;left:${xs[n]}px;top:${ys[r]-y0}px;width:${xs[e[0]+1]-xs[n]}px;height:${ys[e[1]+1]-ys[r]}px;display:flex;justify-content:${j};align-items:${va==='top'?'flex-start':va==='center'?'center':'flex-end'};${css}${rgb?'background:#'+rgb.slice(-6)+';':''}${fc?'color:#'+fc.slice(-6)+';':''}font:${T(f,'i').length?'italic ':''}${T(f,'b').length?700:400} ${+A(T(f,'sz')[0],'val')*k}px/1.15 '${A(T(f,'name')[0],'val')}','Arial Narrow',Arial"><span style="white-space:${wr?'pre-wrap':'pre'};${wr?'width:100%;':''}text-align:${h==='justify'?'justify':j==='center'?'center':j==='flex-end'?'right':'left'}">${esc(t)}</span></div>`)}
  const dr=X('xl/drawings/drawing1.xml'),rel={};T(X('xl/drawings/_rels/drawing1.xml.rels'),'Relationship').forEach(r=>rel[A(r,'Id')]=A(r,'Target').split('/').pop());
- for(const a of dr.documentElement.children){const pt=n=>{const e=T(a,n)[0],g=q=>+T(e,q)[0].textContent;return[xs[g('col')+1]+g('colOff')/9525*.67,ys[g('row')+1]+g('rowOff')/9525*.67,g('row')+1]};
+ for(const a of dr.documentElement.children){const pt=n=>{const e=T(a,n)[0],g=q=>+T(e,q)[0].textContent;return[xs[g('col')+1]+g('colOff')/9525*z,ys[g('row')+1]+g('rowOff')/9525*z,g('row')+1]};
   if(!T(a,'from').length||!T(a,'to').length)continue;const[x1,y1,r]=pt('from'),[x2,y2]=pt('to'),blip=T(a,'blip')[0],box=y0=>`position:absolute;left:${x1}px;top:${y1-y0}px;width:${x2-x1}px;height:${y2-y1}px;`;
   if(blip){const nm=rel[blip.getAttribute('r:embed')];let u=fotos[nm];if(!u){let b='';for(const c of raw('xl/media/'+nm))b+=String.fromCharCode(c);u='data:image/'+(nm.endsWith('png')?'png':'jpeg')+';base64,'+btoa(b)}put(r,y0=>`<img src="${u}" style="${box(y0)}object-fit:${fotos[nm]?'contain':'fill'};background:${fotos[nm]?'#fff':'none'}">`)}
   else if(T(a,'chart').length){const v=Array.from({length:12},(_,i)=>+V['I'+(337+i)]||0),mx=Math.max(...v,1);put(r,y0=>`<svg viewBox="0 0 480 260" style="${box(y0)}"><text x="240" y="16" text-anchor="middle" font-size="14">Geração Mensal do Sistema (kWh)</text>${v.map((q,i)=>`<rect x="${i*40+6}" y="${235-q/mx*195}" width="28" height="${q/mx*195}" fill="#4472c4"/><text x="${i*40+20}" y="${230-q/mx*195}" text-anchor="middle" font-size="9">${Math.round(q)}</text><text x="${i*40+20}" y="250" text-anchor="middle" font-size="10">${'JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split(' ')[i]}</text>`).join('')}</svg>`)}}
- return pages.map(p=>`<div class="mpg">${'<div style="position:relative;left:54px;top:60px">'+p}</div></div>`).join('')}
+ return pages.map(p=>`<div class="mpg">${`<div style="position:relative;left:${(794-xs[20]-xs[2])/2}px;top:28px">`+p}</div></div>`).join('')}
 const lerFoto=id=>new Promise(ok=>{const f=$(id).files[0];if(!f)return ok();const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok();r.readAsDataURL(f)});
 $('gMemPdf').onclick=async()=>{
  if(!ADM)return;if(!ULT||!ULT.n||!ULT.inv){alert('Faça o orçamento antes (consumo, cidade e inversor).');return}
- try{const{V,miss}=memDados(),html=await memHtml(V,{'image9.png':await lerFoto('fFach'),'image8.jpeg':await lerFoto('fMed')});
+ try{coordSync();const{V,miss}=memDados(),html=await memHtml(V,{'image9.png':await lerFoto('fFach'),'image8.jpeg':await lerFoto('fMed')});
   $('prjAv').textContent='Gerando o PDF…';
   const blob=await domPdf(html),l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='Memorial_'+(f=>f||'cliente')($('cli').value).replace(/[^A-Za-z0-9]+/g,'_')+'.pdf';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},4000);
   $('prjAv').textContent=miss.length?'Em branco no Memorial: '+miss.join(', ')+'.':''}
@@ -934,12 +943,17 @@ function pranchas(ruas,ass){
  const s=sheet(1,'PLANTA DE SITUAÇÃO'),la=parseFloat(f('lat')),lo=parseFloat(f('lon')),cx=153,cy=150,W=[14,292,20,282],
   P=(a,o)=>[cx+(o-lo)*111320*Math.cos(la*Math.PI/180),cy+(a-la)*110574];
  const corta=(x1,y1,x2,y2)=>{let a=0,b=1;const dx=x2-x1,dy=y2-y1;for(const[p,q]of[[-dx,x1-W[0]],[dx,W[1]-x1],[-dy,y1-W[2]],[dy,W[3]-y1]]){if(!p){if(q<0)return;continue}const r=q/p;if(p<0)a=Math.max(a,r);else b=Math.min(b,r)}return a<b?[x1+a*dx,y1+a*dy,x1+b*dx,y1+b*dy]:null};
- const nomes=new Set();
+ const nomes=new Set(),fundo=s.o.length,vias=[];
+  if(ruas.length)vias.push(['F',[[W[0],W[2]],[W[1],W[2]],[W[1],W[3]],[W[0],W[3]]],'.95 .955 .96']);
  for(const w of ruas){let best=null,d=1e9;const g=w.geometry.map(p=>P(p.lat,p.lon));
   for(let i=1;i<g.length;i++){const c=corta(...g[i-1],...g[i]);if(!c)continue;const[x1,y1,x2,y2]=c,len=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/len*4,ny=(x2-x1)/len*4;
-   s.L(x1+nx,y1+ny,x2+nx,y2+ny);s.L(x1-nx,y1-ny,x2-nx,y2-ny);const m=Math.hypot((x1+x2)/2-cx,(y1+y2)/2-cy);if(m<d&&len>25){d=m;best=c}}
+   vias.push(['W',x1,y1,x2,y2]);s.o.push(['L',x1+nx,y1+ny,x2+nx,y2+ny,'dxf'],['L',x1-nx,y1-ny,x2-nx,y2-ny,'dxf']);const m=Math.hypot((x1+x2)/2-cx,(y1+y2)/2-cy);if(m<d&&len>25){d=m;best=c}}
   const nm=w.tags&&w.tags.name;if(best&&nm&&!nomes.has(nm)){nomes.add(nm);let an=Math.atan2(best[3]-best[1],best[2]-best[0])*180/Math.PI;if(an>90)an-=180;if(an<-90)an+=180;s.o.push(['T',(best[0]+best[2])/2,(best[1]+best[3])/2,nm.toUpperCase(),2,'c',0,an])}}
- s.R(cx-4,cy-4,8,8);s.L(cx-4,cy-4,cx+4,cy+4);s.L(cx-4,cy+4,cx+4,cy-4);s.L(cx+4,cy+4,cx+22,cy+22);s.T(cx+23,cy+23,'UNIDADE CONSUMIDORA',2.5,'l',1);
+ s.o.splice(fundo,0,...vias);
+  const pino=[[cx,cy]];for(let g=-35;g<=215;g+=25){const a=g*Math.PI/180;pino.push([cx+5*Math.cos(a),cy+9+5*Math.sin(a)])}
+  const furo=[];for(let g=0;g<360;g+=30)furo.push([cx+1.8*Math.cos(g*Math.PI/180),cy+9+1.8*Math.sin(g*Math.PI/180)]);
+  s.o.push(['F',pino,'.85 .18 .15'],['F',furo,'.55 .05 .05']);pino.forEach((q,i)=>s.o.push(['L',...q,...pino[(i+1)%pino.length],'dxf']));
+  s.L(cx+4,cy+11,cx+22,cy+22);s.T(cx+23,cy+23,'UNIDADE CONSUMIDORA',2.5,'l',1);
  s.L(356,240,356,275);s.L(356,275,352,265);s.L(356,275,360,265);s.T(356,278,'N',5,'c',1);
  s.box(305,190,102,30,'PONTO DE ALIMENTAÇÃO (UTM)','X = '+(f('utmE')||(isNaN(la+lo)?'______':ll2utm(la,lo).e.toFixed(0)))+'    Y = '+(f('utmN')||(isNaN(la+lo)?'______':ll2utm(la,lo).n.toFixed(0))),'Lat '+(f('lat')||'-')+'  Long '+(f('lon')||'-'),'Poste/trafo: '+(f('poste')||'-'));
  s.T(153,12,ruas.length?'Ruas: © colaboradores do OpenStreetMap - conferir no local':'RUAS NÃO CARREGADAS - complete no CAD',2.3);
@@ -968,8 +982,10 @@ function pranchas(ruas,ass){
 function diagPdf(pg){
  const S=x=>new TextEncoder().encode(x),k=2.834646,n=v=>(v*k).toFixed(2),objs=[null,null,null],add=(d,bin)=>objs.push([d,bin])-1,kids=[];
  const f=['Helvetica','Helvetica-Bold'].map(t=>add('<</Type/Font/Subtype/Type1/BaseFont/'+t+'/Encoding/WinAnsiEncoding>>'));
- for(const ops of pg){const c=[S('0.7 w\n')];
-  for(const o of ops){const[t,x,y]=o;
+ for(const ops of pg){const c=[S('0.7 w\n')];   for(const o of ops){const[t,x,y]=o;
+    if(t==='F'){c.push(S('q '+o[2]+' rg '+x.map((q,i)=>n(q[0])+' '+n(q[1])+(i?' l':' m')).join(' ')+' f Q\n'));continue}
+    if(t==='W'){c.push(S('q .79 .82 .86 RG 1 J '+n(6)+' w '+n(x)+' '+n(y)+' m '+n(o[3])+' '+n(o[4])+' l S Q\n'));continue}
+    if(t==='L'&&o[5]==='dxf')continue;
    if(t==='L')c.push(S(n(x)+' '+n(y)+' m '+n(o[3])+' '+n(o[4])+' l S\n'));
    else if(t==='C'){const r=o[3],h=r*.5523;c.push(S(`${n(x+r)} ${n(y)} m ${n(x+r)} ${n(y+h)} ${n(x+h)} ${n(y+r)} ${n(x)} ${n(y+r)} c ${n(x-h)} ${n(y+r)} ${n(x-r)} ${n(y+h)} ${n(x-r)} ${n(y)} c ${n(x-r)} ${n(y-h)} ${n(x-h)} ${n(y-r)} ${n(x)} ${n(y-r)} c ${n(x+h)} ${n(y-r)} ${n(x+r)} ${n(y-h)} ${n(x+r)} ${n(y)} c S\n`))}
    else{const[, , ,tx,h,a,B,ang=0]=o,sz=h*1.4*k,w=a==='c'?pdfHw(tx,B)*sz/2:0,co=Math.cos(ang*Math.PI/180),si=Math.sin(ang*Math.PI/180);
@@ -984,14 +1000,15 @@ function diagPdf(pg){
 function diagDxf(pg){
  const d=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$DWGCODEPAGE',3,'ANSI_1252',0,'ENDSEC',0,'SECTION',2,'ENTITIES'];
  pg.forEach((ops,i)=>{const dx=i*440,ly='PRANCHA_0'+(i+1);for(const o of ops){const[t,x,y]=o;
-  if(t==='L')d.push(0,'LINE',8,ly,10,x+dx,20,y,11,o[3]+dx,21,o[4]);
+   if(t==='F'||t==='W')continue;
+   if(t==='L')d.push(0,'LINE',8,ly,10,x+dx,20,y,11,o[3]+dx,21,o[4]);
   else if(t==='C')d.push(0,'CIRCLE',8,ly,10,x+dx,20,y,40,o[3]);
   else{d.push(0,'TEXT',8,ly,10,x+dx,20,y,40,o[4],1,o[3],50,o[7]||0);if(o[5]==='c')d.push(72,1,11,x+dx,21,y)}}});
  d.push(0,'ENDSEC',0,'EOF');const s=d.join('\r\n');
  return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0)<256?c.charCodeAt(0):45)],{type:'application/dxf'})}
 async function diagBaixar(tipo){
  if(!ADM)return;if(!ULT||!ULT.n||!ULT.inv){alert('Faça o orçamento antes (consumo, cidade e inversor).');return}
- const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);let ruas=[],av='';
+ coordSync();const la=parseFloat($('lat').value),lo=parseFloat($('lon').value);let ruas=[],av='';
  $('prjAv').textContent='Gerando os diagramas…';
  if(isNaN(la)||isNaN(lo))av='Sem latitude/longitude: a planta saiu sem as ruas. Use "Buscar coordenadas" e gere de novo.';
  else try{const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(`[out:json][timeout:20];way(around:200,${la},${lo})[highway];out tags geom;`),{signal:AbortSignal.timeout(25000)});if(!r.ok)throw 0;ruas=(await r.json()).elements;if(!ruas.length)av='O mapa não tem ruas cadastradas neste ponto.'}
@@ -1038,7 +1055,7 @@ function memDados(){
  return{V,miss,ci,decl:Math.round(.9*u.n*pn.w)/1000}}
 $('gMem').onclick=async()=>{
  if(!ADM)return;if(!ULT||!ULT.n||!ULT.inv){alert('Faça o orçamento antes (consumo, cidade e inversor).');return}
- const{V,miss,ci,decl}=memDados();$('prjAv').textContent='Carga da Tabela 3: '+ci.toFixed(2)+' kW (declarada: '+decl.toFixed(2)+' kW).'+(Math.abs(ci-decl)>0.1?' Diferença acima de 0,1 kW: revise os equipamentos.':'')+(miss.length?' Em branco no Memorial: '+miss.join(', ')+'.':'');
+ coordSync();const{V,miss,ci,decl}=memDados();$('prjAv').textContent='Carga da Tabela 3: '+ci.toFixed(2)+' kW (declarada: '+decl.toFixed(2)+' kW).'+(Math.abs(ci-decl)>0.1?' Diferença acima de 0,1 kW: revise os equipamentos.':'')+(miss.length?' Em branco no Memorial: '+miss.join(', ')+'.':'');
  try{const a=document.createElement('a');a.href=URL.createObjectURL((await anexoXlsx(V,MEM_B64)).blob);a.download='Memorial_'+(f=>f||'cliente')($('cli').value).replace(/[^A-Za-z0-9]+/g,'_')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
  catch(e){$('prjAv').textContent='Não consegui gerar o arquivo ('+e.message+').'}};
 function anexoDados(){
@@ -1434,6 +1451,42 @@ $('orcPub').onclick=async()=>{try{await fbInit();const ts=Date.now();await FB.fs
 {const _or=orcRender;orcRender=function(){_or();uiSync()}}
 addEventListener('online',()=>{uiSync();if(!FB)fbInit().catch(()=>{});sincronizar()});addEventListener('offline',()=>uiSync());
 uiSync();if(fbOK()){fbInit().catch(e=>uiSync('Não foi possível validar o login: '+errMsg(e)));if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}else{uiSync('Abra pelo endereço HTTPS para entrar com sua conta.');login.style.display='block'}
+
+// ==== Pasta do processo: todos os arquivos em ordem, um a um ou em ZIP
+(()=>{
+const ITENS=[['Anexo_I','gAnexoPdf'],['Unidades_Geradoras','gUgPdf'],['Formulario_ANEEL','gAnPdf'],['Lista_de_Rateio','gRatPdf'],['Memorial_Descritivo','gMemPdf'],['Diagramas','gDiagPdf'],
+ ['RG_CPF_Cliente','aRg'],['Comprovante_Endereco','aEnd'],['Documento_Engenheiro','aEng'],['ART','aArt'],['Datasheet_Inversor','aInv'],['Datasheet_Placas','aPla']];
+const FIXOS=['aEng','aArt','aInv','aPla'],guard={},dono={};
+const db=new Promise((ok,no)=>{try{const r=indexedDB.open('pastaProc',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
+db.catch(()=>{});
+FIXOS.forEach(id=>db.then(d=>{const r=d.transaction('a').objectStore('a').get(id);r.onsuccess=()=>{if(r.result&&!guard[id]){guard[id]=r.result;mostra(id)}}}).catch(()=>{}));
+function mostra(id){let h=$(id).nextElementSibling;if(!h||!h.dataset.sv){h=document.createElement('div');h.className='hint';h.dataset.sv=1;$(id).after(h)}h.textContent='Anexado: '+guard[id].name}
+ITENS.filter(x=>x[1][0]==='a').forEach(([,id])=>$(id).addEventListener('change',()=>{const f=$(id).files[0];if(!f)return;guard[id]=f;dono[id]=$('cli').value;mostra(id);
+ if(FIXOS.includes(id))db.then(d=>d.transaction('a','readwrite').objectStore('a').put(f,id)).catch(()=>{})}));
+// roda o botão original e guarda o arquivo em vez de baixar
+async function gerar(btn){const urls=new Map(),cria=URL.createObjectURL,clica=HTMLAnchorElement.prototype.click;let saida;
+ URL.createObjectURL=b=>{const u=cria.call(URL,b);urls.set(u,b);return u};
+ HTMLAnchorElement.prototype.click=function(){if(this.download&&urls.has(this.href))saida={blob:urls.get(this.href),ext:this.download.split('.').pop()};else clica.call(this)};
+ try{await $(btn).onclick()}finally{URL.createObjectURL=cria;HTMLAnchorElement.prototype.click=clica}
+ return saida}
+async function pegar(i){const[nome,id]=ITENS[i],n=String(i+1).padStart(2,'0')+'_'+nome;
+ if(id[0]==='g'){const s=await gerar(id);return s&&{nome:n+'.'+s.ext,blob:s.blob}}
+ const f=guard[id];if(!f||(!FIXOS.includes(id)&&dono[id]!==$('cli').value))return;
+ return{nome:n+'.'+f.name.split('.').pop().toLowerCase(),blob:f}}
+function salvar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+let ocupado=false;
+async function baixar(lista,zip){if(ocupado)return;
+ if(lista.some(i=>ITENS[i][1][0]==='g')&&(!ULT||!ULT.n||!ULT.inv)){alert('Faça o orçamento antes (consumo, cidade e inversor).');return}
+ ocupado=true;const ok=[],falta=[];$('zipAv').textContent='Preparando…';
+ try{for(const i of lista){let r;try{r=await pegar(i)}catch(e){}r?ok.push(r):falta.push(ITENS[i][0].replace(/_/g,' '))}
+  if(ok.length){if(!zip)salvar(ok[0].blob,ok[0].nome);else{const fs=[];for(const x of ok)fs.push({name:x.nome,data:new Uint8Array(await x.blob.arrayBuffer())});
+   salvar(new Blob([zipWrite(fs)],{type:'application/zip'}),'Processo_'+($('cli').value.replace(/[^A-Za-z0-9]+/g,'_')||'cliente')+'.zip')}}
+  $('zipAv').textContent=falta.length?'Ficou de fora: '+falta.join(', ')+'.':'Pronto.'}
+ catch(e){$('zipAv').textContent='Não consegui montar a pasta ('+e.message+').'}
+ finally{ocupado=false}}
+ITENS.forEach(([nome],i)=>{const b=document.createElement('button');b.type='button';b.className='btn sec';b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';b.textContent=(i+1)+'. '+nome.replace(/_/g,' ');b.onclick=()=>baixar([i]);$('pasta').appendChild(b)});
+$('gZip').onclick=()=>baixar(ITENS.map((_,i)=>i),true);
+})();
 </script>
 </body>
 </html>
