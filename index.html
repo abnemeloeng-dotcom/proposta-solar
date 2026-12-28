@@ -144,6 +144,12 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div><label>Tipo de ligação (rede do cliente)</label><select id="fase"><option value="mono">Monofásico</option><option value="tri">Trifásico</option></select></div>
   <div><label>Tipo de estrutura</label><select id="est"></select></div>
  </div></div>
+ <div class="card"><h3>Regras de 2027: conexão e horários</h3><div class="grid">
+  <div><label>Previsão de conexão na rede</label><input id="dcon" type="date" data-orc="1"><div class="hint">Vazio = hoje + dias até o início da operação.</div></div>
+  <div><label>Regime tarifário</label><select id="reg" data-orc="1"><option value="auto">Automático pela data</option><option value="conv">Convencional</option><option value="hc">Tarifa Hora Certa</option></select></div>
+  <div><label>Consumo na ponta (%)</label><input id="pta" type="number" data-orc="1" value="15"></div>
+  <div><label>Consumo no intermediário (%)</label><input id="pin" type="number" data-orc="1" value="10"></div>
+ </div></div>
  <div class="card"><h3>Consumo extra com o sistema solar</h3>
   <p class="hint">Equipamentos que o cliente vai usar mais, ou comprar, quando a energia deixar de pesar na conta. Ex.: o ar de 9.000 BTU que hoje fica pouco tempo ligado. Pergunte quantas horas a mais por dia ele ligaria.</p>
   <div class="tw"><table id="ex"></table></div>
@@ -248,7 +254,9 @@ textarea{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;ba
   <div><label>COSIP padrão (R$/mês), usada se o campo ficar vazio</label><input type="number" step="0.01" data-cfg="cosipd"></div>
   <div><label>Tarifa padrão (R$/kWh com impostos), usada se o campo ficar vazio</label><input type="number" step="0.001" data-cfg="tard"></div>
   <div><label>Geração injetada na rede (%)</label><input type="number" data-cfg="inj"></div>
-  <div><label>Fio B (% da tarifa com impostos)</label><input type="number" step="0.1" data-cfg="fiob"></div>
+  <div><label>Fio B integral (% da tarifa) - Equatorial PI</label><input type="number" step="0.1" data-cfg="fiobr"></div>
+  <div><label>Tarifa SCEE (% da tarifa), base do ECR</label><input type="number" step="0.1" data-cfg="scee"></div>
+  <div><label>Fator ECR (%) - 2027: 52,9</label><input type="number" step="0.1" data-cfg="ecr"></div>
   <div><label>Fio B cobrado no 1º ano (%) - 2026: 60, 2027: 75, 2028: 90</label><input type="number" data-cfg="fioy"></div>
   <div><label>Fio B de 2029 em diante (%) - regra a definir pela ANEEL</label><input type="number" data-cfg="fio29"></div>
  </div>
@@ -348,7 +356,7 @@ Valença do Piauí|PI|-6.40|-41.74|5.7
 Luís Correia|PI|-2.88|-41.67|5.6
 Salvador|BA|-12.97|-38.50|5.4`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],uf:a[1],la:+a[2],lo:+a[3],h:+a[4]}});
 const DEF={
- cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,finj:1.1,dop:45,logo:'',end:'',cep:'',cidade:'',foro:'',gpn:'25 anos',ginv:'5 anos',gins:'1 ano',nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
+ cfg:{frete:18,ca:12,lucro:15,comis:5,folga:15,base:'custo',proj:800,val:10,deg:0.7,rej:5,desc:12,dm:30,dt:100,inj:70,fiob:25,fiobr:48.8,scee:82.5,ecr:52.9,fioy:75,fio29:100,cosipd:57.71,tard:1.276339,finj:1.1,dop:45,logo:'',end:'',cep:'',cidade:'',foro:'',gpn:'25 anos',ginv:'5 anos',gins:'1 ano',nao:'Reforço das estruturas de telhado/cobertura existente.\nObras civis de qualquer natureza, padrão de entrada, reforma de rede elétrica e interligação.\nPrazo de validade conforme as normas da concessionária local e da ABNT.',emp:'OPS Instalações Ltda',cnpj:'34.639.402/0001-52',tel:'(89) 98121-1870',mail:'contato@ops-empreendimentos.com.br',gar:'Instalação: 12 meses.\nMódulos: 25 anos de geração e 12 anos de fabricação (conforme fabricante).\nInversor: 5 a 12 anos, conforme fabricante.\nEstrutura de fixação: 12 anos contra defeitos de fabricação, com reaperto de torque a cada 6 meses.'},
  t:[{a:1,b:15,v:85},{a:16,b:25,v:75},{a:26,b:35,v:70},{a:36,b:50,v:65},{a:51,b:9999,v:60}],
  c:CID,
  e:[{n:"Ar-condicionado 9.000 BTU",w:800},{n:"Ar-condicionado 12.000 BTU",w:1100},{n:"Ar-condicionado 18.000 BTU",w:1600},
@@ -1216,6 +1224,11 @@ function calc(){
   if(fol>0&&n>0&&kf/inv.kw>1.3)av.push(`Este inversor não comporta a folga de ${N(fol*100)}% para ampliação futura.`);
   if(inv.f!==fase)av.push('O inversor escolhido não é da mesma rede do cliente.');
  }
+ const dc=$('dcon').value?new Date($('dcon').value+'T12:00'):new Date(Date.now()+(+D.cfg.dop||45)*864e5),reg=$('reg').value,hc=reg==='hc'||(reg==='auto'&&dc>=new Date(2027,3,5)),pta=Math.min(Math.max(+$('pta').value||0,0),100)/100,pin=Math.min(Math.max(+$('pin').value||0,0)/100,1-pta);
+ if(hc)av.push(`Conexão prevista em ${dc.toLocaleDateString('pt-BR')}: cálculo pela Tarifa Hora Certa (ponta e intermediário estimados; confirme o perfil do cliente).`);
+ else if(dc<new Date(2027,3,5))av.push(`Para ficar fora da regra de sistema novo, precisa estar CONECTADO até 04/04/2027 (previsão: ${dc.toLocaleDateString('pt-BR')}).`);
+ if(!hc&&Math.max(cons,gera*(+D.cfg.inj||70)/100)>=500)av.push('Consumo ou injeção a partir de 500 kWh/mês: pode entrar na Hora Certa em 2028, 2029 ou 2031. Simule também o regime "Tarifa Hora Certa".');
+ if($('uf').value!=='PI')av.push('Fio B, ECR e Hora Certa usam índices da Equatorial PI. Ajuste para a distribuidora deste estado.');
  const inf=[];if(nMan&&nMan!==nAuto)inf.push(`Painéis ajustados manualmente: ${nMan} (o cálculo automático daria ${nAuto}).`);if(invMan)inf.push(`Inversor escolhido manualmente: ${inv.kw} kW.`);if(inv&&n>0){const ext=Math.floor((inv.kw*1.3-kwp)/kpp+1e-9);if(ext>0)inf.push(`Inversor de ${inv.kw} kW comporta ampliação de até +${ext} painel(is) (total ${N(kwp+ext*kpp,2)} kWp) sem trocar de inversor.`)}
  if(gera<cons*0.98)av.push(`A geração estimada (${N(gera)} kWh) fica abaixo do consumo.`);
  if(!hsp)av.push('Informe o sol pleno (escolha a cidade ou use o GPS).');
@@ -1240,9 +1253,9 @@ function calc(){
   row(`Lucro (${N(c.lucro,1)}%)`,lucro)+(desc?row('Preço antes do desconto',total0,'sum')+row(`Desconto (${N(dp,1)}%)`,-desc):'')+row('Preço final',total,'sum');
  $('tot').textContent='Preço final: '+R(total);
  const mi=m==='m12'?[...document.querySelectorAll('.m12i')].map(e=>+e.value||base):Array(12).fill(base);
- ULT={n,kwp,gera,inv,pn,L,total,total0,desc,cons,m,base,extra,tar,fase,es,eq,mi,cosip};
+ ULT={hc,pta,pin,dc,n,kwp,gera,inv,pn,L,total,total0,desc,cons,m,base,extra,tar,fase,es,eq,mi,cosip};
 }
-['est','cons','conta','cosip','tarifa','hsp','fase','perd','pnl','inv','modo','dsc','nman','invm'].forEach(id=>$(id).addEventListener('input',calc));
+['est','cons','conta','cosip','tarifa','hsp','fase','perd','pnl','inv','modo','dsc','nman','invm','dcon','reg','pta','pin'].forEach(id=>$(id).addEventListener('input',calc));
 $('invm').addEventListener('change',()=>{$('invdoc').value='';prjRefresh()});
 const passo=d=>{$('nman').value=Math.max((ULT?ULT.n:0)+d,1);calc()};
 $('nmenos').onclick=()=>passo(-1);$('nmais').onclick=()=>passo(1);
@@ -1260,13 +1273,22 @@ function svgRet(s){const W=640,H=180,mn=Math.min(...s,0),mx=Math.max(...s,1),y=v
  return `<svg viewBox="0 0 ${W} ${H+16}" width="100%"><line x1="10" x2="${W-10}" y1="${y(0)}" y2="${y(0)}" stroke="#aaa"/><polyline fill="none" stroke="#2f7fd0" stroke-width="3" points="${s.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}"/><text x="10" y="${H+13}" font-size="10" fill="#666">Ano 0</text><text x="${W-40}" y="${H+13}" font-size="10" fill="#666">Ano 25</text></svg>`}
 // Simulação mês a mês: autoconsumo instantâneo, créditos (banco), taxa mínima e Fio B (Lei 14.300)
 function simula(cons,gen,tar,fy,u){
- const c=D.cfg,dk=u.fase==='tri'?c.dt:c.dm,inj=(+c.inj>=0?+c.inj:70)/100,fb=(+c.fiob>=0?+c.fiob:25)/100;
+ const c=D.cfg,dk=u.fase==='tri'?c.dt:c.dm,inj=(+c.inj>=0?+c.inj:70)/100,
+  fb=(+(c.fiobr??48.8))/100,sc_=(+(c.scee??82.5))/100,ecr=(+(c.ecr??52.9))/100;
+ // Por posto: [preço, Fio B, SCEE (multiplicadores), créditos gastos por kWh, parcela do consumo]
+ const P=u.hc?[[.781,.59,.768,1,1-u.pta-u.pin],[2.415,2.95,2.417,1.63,u.pta],[1.504,1.77,1.593,1,u.pin]]:[[1,1,1,1,1]];
  let bal=0,out=[];
  for(let p=0;p<2;p++){out=[];for(let i=0;i<12;i++){
-  const sc=Math.min(gen[i]*(1-inj),cons[i]),grid=cons[i]-sc,av=bal+gen[i]-sc;
-  const comp=Math.max(0,Math.min(av,grid-dk)),kwh=Math.max(grid-comp,dk);
-  bal=av-comp;
-  out.push({kwh,comp,en:kwh*tar,fio:comp*tar*fb*fy,sem:cons[i]*tar})}}
+  const sc=Math.min(gen[i]*(1-inj),cons[i]*P[0][4]),g=P.map((x,k)=>cons[i]*x[4]-(k?0:sc));
+  let av=bal+gen[i]-sc,val=g.reduce((s,v,k)=>s+v*tar*P[k][0],0),fio=0,enc=0,compT=0;
+  const min=dk*tar;
+  P.forEach((x,k)=>{const pr=tar*x[0],f=tar*fb*x[1]*fy,red=pr-f;
+   const comp=Math.max(0,Math.min(g[k],av/x[3],red>0?(val-min)/red:0));
+   av-=comp*x[3];val-=comp*red;fio+=comp*f;compT+=comp;
+   enc+=comp*Math.max(0,tar*sc_*x[2]-f)*ecr});
+  bal=Math.max(av,0);
+  const tot=Math.max(val,min),f2=val<min?0:fio;
+  out.push({comp:compT,en:Math.max(0,tot-f2),fio:f2,ecr:enc,sem:cons[i]*tar})}}
  return out}
 const perfil=u=>{const sf=D.pf.reduce((a,b)=>a+b,0)/12||1;return{pr:D.pf.map(f=>u.gera*f/sf),cp:u.mi.map(v=>v+u.extra)}};
 const fioPct=a=>a<=2028?Math.min(90,Math.max(0,15*(a-2022))):(+D.cfg.fio29>=0?+D.cfg.fio29:100);
@@ -1275,7 +1297,7 @@ function roi(u){const c=D.cfg,{pr,cp}=perfil(u),a0=fioAno0();
  let sal=-u.total,fl=[sal],s=[sal],pay=null;
  for(let y=1;y<=25;y++){
   const k=Math.pow(1-c.deg/100,y-1),t=u.tar*Math.pow(1+c.rej/100,y-1),fy=fioPct(a0+y-1)/100;
-  const m=simula(cp,pr.map(v=>v*k),t,fy,u),e=m.reduce((a,x)=>a+x.sem-x.en-x.fio,0),ant=sal;
+  const m=simula(cp,pr.map(v=>v*k),t,fy,u),e=m.reduce((a,x)=>a+x.sem-x.en-x.fio-x.ecr,0),ant=sal;
   sal+=e;fl.push(e);s.push(sal);if(pay===null&&sal>=0)pay=y-1+(-ant/e)}
  const npv=r=>fl.reduce((a,v,k)=>a+v/Math.pow(1+r,k),0);let lo=0,hi=5;for(let k=0;k<60;k++){const m=(lo+hi)/2;npv(m)>0?lo=m:hi=m}
  return{s,pay,sal,tir:lo*100,vpl:npv(c.desc/100),e1:fl[1]}}
@@ -1285,10 +1307,10 @@ $('gera').onclick=()=>{
  const sf=D.pf.reduce((a,b)=>a+b,0)/12||1,pr=D.pf.map(f=>u.gera*f/sf),cp=u.mi.map(v=>v+u.extra),ar=u.n*(u.pn.ar||2.7);
  const T=(h,rows)=>`<div class="tw"><table><tr>${h.map((x,i)=>`<th${i?' class="r"':''}>${x}</th>`).join('')}</tr>${rows.map(w=>`<tr>${w.map((x,i)=>`<td${i?' class="r"':''}>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
  const dk=u.fase==='tri'?c.dt:c.dm,cos=+u.cosip||0,mm=simula(cp,pr,u.tar,Math.min(1,(+c.fioy||0)/100),u),
-  en=mm.reduce((a,x)=>a+x.en,0)/12,fio=mm.reduce((a,x)=>a+x.fio,0)/12,sem=mm.reduce((a,x)=>a+x.sem,0)/12,
-  mens=mm.map(x=>x.en+x.fio+cos),
-  evo=(()=>{const o=[],a0=fioAno0();for(let an=Math.min(a0,2029);an<=2029;an++){const fp=fioPct(an)/100,kk=Math.pow(1-c.deg/100,Math.max(an-a0,0)),mq=simula(cp,pr.map(v=>v*kk),u.tar,fp,u),e1=mq.reduce((q,z)=>q+z.en,0)/12,f1=mq.reduce((q,z)=>q+z.fio,0)/12,s1=mq.reduce((q,z)=>q+z.sem,0)/12+cos,t1=e1+f1+cos;
-   o.push([an>=2029?'2029 em diante*':an,N(fp*100)+'%',R(e1),R(f1),R(cos),R(t1),N(s1?100-t1/s1*100:0)+'%'])}return o})(),cs=en+fio+cos,ca=sem+cos,pc=ca?cs/ca*100:0,cd=D.c[$('cid').value];
+  en=mm.reduce((a,x)=>a+x.en,0)/12,fio=mm.reduce((a,x)=>a+x.fio,0)/12,sem=mm.reduce((a,x)=>a+x.sem,0)/12,ecr=mm.reduce((a,x)=>a+x.ecr,0)/12,
+  mens=mm.map(x=>x.en+x.fio+x.ecr+cos),
+  evo=(()=>{const o=[],a0=fioAno0();for(let an=Math.min(a0,2029);an<=2029;an++){const fp=fioPct(an)/100,kk=Math.pow(1-c.deg/100,Math.max(an-a0,0)),mq=simula(cp,pr.map(v=>v*kk),u.tar,fp,u),e1=mq.reduce((q,z)=>q+z.en,0)/12,f1=mq.reduce((q,z)=>q+z.fio,0)/12,s1=mq.reduce((q,z)=>q+z.sem,0)/12+cos,x1=mq.reduce((q,z)=>q+z.ecr,0)/12,t1=e1+f1+x1+cos;
+   o.push([an>=2029?'2029 em diante*':an,N(fp*100)+'%',R(e1),R(f1),R(x1),R(cos),R(t1),N(s1?100-t1/s1*100:0)+'%'])}return o})(),cs=en+fio+ecr+cos,ca=sem+cos,pc=ca?cs/ca*100:0,cd=D.c[$('cid').value];
  const K=(b,t)=>`<div><b>${b}</b><span>${t}</span></div>`,cli=$('cli').value||'-';
  const hd=t=>`<div class="ph"><span>${c.emp}</span><span>${t}</span></div>`,ft=`<div class="pf2">${c.emp} · CNPJ ${c.cnpj} · ${c.tel} · ${c.mail}${c.end?'<br>'+c.end+(c.cep?', CEP '+c.cep:'')+(c.cidade?' - '+c.cidade:''):''}</div>`;
  const gar=c.gar.split('\n').filter(x=>x.trim()).map(l=>{const i=l.indexOf(':'),k=i>0?l.slice(0,i):'',t=i>0?l.slice(i+1).trim():l,ik=/instal/i.test(k)?'ins':/m[oó]dulo/i.test(k)?'gmod':/inversor/i.test(k)?'ginv':/estrutura/i.test(k)?'gest':'';return `<div class="gi">${ik?`<img src="${ICO[ik]}">`:''}<div>${k?`<h4>${k}</h4>`:''}<p>${t}</p></div></div>`}).join(''),
@@ -1310,14 +1332,15 @@ $('gera').onclick=()=>{
  <h2>Retorno do investimento</h2>
  <div class="kp">${K(r.pay?N(r.pay,1)+' anos':'+ de 25 anos','Retorno do investimento')}${K(R(r.sal),'Economia líquida em 25 anos')}${K(N(r.tir,1)+'%','TIR')}${K(R(r.vpl),'VPL a '+N(c.desc,1)+'% a.a.')}${K(R(r.e1),'Economia no 1º ano')}${K(R(u.total),'Investimento')}</div>
  ${svgRet(r.s)}${T(['Ano','Saldo acumulado'],[1,5,10,15,20,25].map(y=>['Ano '+y,R(r.s[y])]))}
- <p class="hint">Considera tarifa de R$ ${N(u.tar,3)}/kWh, reajuste de ${N(c.rej,1)}% a.a., perda de ${N(c.deg,1)}% a.a. nos painéis, taxa mínima da rede e Fio B.</p></div>${ft}</div>
+ <p class="hint">Considera tarifa de R$ ${N(u.tar,3)}/kWh, reajuste de ${N(c.rej,1)}% a.a., perda de ${N(c.deg,1)}% a.a. nos painéis, taxa mínima da rede, Fio B e ECR (fator de ${N(c.ecr??52.9,1)}%, sujeito a revisão pela ANEEL). ${u.hc?`Calculado pela Tarifa Hora Certa, com ${N(u.pta*100)}% do consumo na ponta e ${N(u.pin*100)}% no intermediário (estimativa).`:'Calculado na tarifa convencional.'}</p>
+ <p class="hint"><b>Atenção:</b> sistemas conectados à rede a partir de 05/04/2027 entram na Tarifa Hora Certa. Vale a data da conexão, e não a da venda ou da instalação.</p></div>${ft}</div>
  <div class="pp">${hd('Garantias e pagamento')}<div class="pb"><h2>Garantias</h2>${gar}
  <h2 style="margin-top:20px">Investimento e pagamento</h2><div class="big">${R(u.total)}</div><p class="hint">À vista (Pix ou boleto)</p>
  ${D.f.length?'<h3>Simulação de financiamento</h3>'+(ent>0?`<p class="hint">Entrada de ${R(ent)} e financiamento de ${R(fin)}.</p>`:'')+T(['Financiadora','Carência','Parcelas','Valor da parcela'],D.f.map(f=>[f.n,f.c+' dias',f.p+'x',R(pmt(fin,f.i/100,f.p,f.c))])):''}
  </div>${ft}</div>
  <div class="pp">${hd('Sua conta de energia')}<div class="pb"><h2>Como fica sua conta de energia</h2>
  <div class="kp">${K(R(ca),'Conta sem energia solar')}${K(R(cs),'Conta com o sistema (média mensal no 1º ano)')}${K(N(pc)+'%','da conta atual (economia de '+N(100-pc)+'%)')}</div>
- ${T(['Composição da conta','Sem o sistema','Com o sistema'],[['Energia'+(u.cons?' ('+N(u.cons)+' kWh)':''),R(sem),R(en)+' (taxa mínima de '+dk+' kWh)'],['Fio B (Lei 14.300)','-',R(fio)],['Iluminação pública (COSIP)',R(cos),R(cos)],['Total por mês',R(ca),R(cs)]])}
+ ${T(['Composição da conta','Sem o sistema','Com o sistema'],[['Energia'+(u.cons?' ('+N(u.cons)+' kWh)':''),R(sem),R(en)],['Fio B (Lei 14.300)','-',R(fio)],['ECR (Lei 15.269/2025)','-',R(ecr)],['Iluminação pública (COSIP)',R(cos),R(cos)],['Total por mês',R(ca),R(cs)]])}
  <p class="hint">A conta com o sistema varia ao longo do ano, de ${R(Math.min(...mens))} a ${R(Math.max(...mens))}, conforme a geração de cada mês.</p>
  ${T(['Forma de pagamento','Parcela','Conta de energia','Total por mês'],[['À vista','-',R(cs),R(cs)],...D.f.map(f=>{const p=pmt(fin,f.i/100,f.p,f.c);return[f.n+' ('+f.p+'x)',R(p),R(cs),R(p+cs)]})])}
  <p class="hint">Mesmo com o sistema, a conta não chega a zero. Sempre restam três itens: a <b>taxa mínima</b> da rede (${dk} kWh); a <b>iluminação pública (COSIP)</b>, cobrada pela prefeitura; e o <b>Fio B</b>, parte da tarifa de uso da rede que a Lei 14.300 cobra sobre a energia compensada de quem instalou depois de 2023 (${N(c.fioy)}% no primeiro ano, subindo até 2029). A estimativa não inclui bandeiras tarifárias nem reajustes futuros da tarifa. Se você financiar, a parcela vale durante o prazo contratado; depois, a conta volta a ser só a de energia.</p>
@@ -1325,7 +1348,7 @@ $('gera').onclick=()=>{
  <div class="pp">${hd('Evolução da conta')}<div class="pb"><h2>Como a conta evolui até o fim da transição do Fio B</h2>
  <p class="hint"><b>O que é o Fio B?</b> É a parte da tarifa que paga o uso da rede da distribuidora. Pela Lei 14.300, quem instalou energia solar depois de 7/1/2023 passa a pagar essa parte aos poucos sobre a energia compensada: 15% em 2023, subindo 15 pontos por ano até 90% em 2028. O percentual segue o ano do calendário e vale para todos os sistemas novos, qualquer que seja a data de instalação.</p>
  <p class="hint">A tabela abaixo mostra a sua conta média mensal com o sistema, ano a ano, na tarifa de hoje (sem reajustes), para mostrar apenas o efeito do Fio B.</p>
- ${T(['Ano','Fio B cobrado','Energia (taxa mínima)','Fio B','COSIP','Conta com o sistema','Economia'],evo)}
+ ${T(['Ano','Fio B cobrado','Energia','Fio B','ECR','COSIP','Conta com o sistema','Economia'],evo)}
  <p class="hint">*A partir de 2029 a regra será definida pela ANEEL (art. 17 da Lei 14.300). Por prudência, consideramos ${N(fioPct(2029))}% do Fio B. Os valores são estimativas e mudam com a tarifa, a geração e a regra vigente.</p>
  <p class="hint">Geração, retorno e financiamento são estimativas e variam com clima, sombreamento, orientação do telhado, tarifa e condições da financiadora.</p>
  <div class="sg"><div><div class="ln"></div><b>${c.emp}</b><span>CNPJ ${c.cnpj}</span></div><div><div class="ln"></div><b>${cli==='-'?'Cliente':cli}</b><span>${$('doc').value?rotDoc():'Cliente'}</span></div></div></div>${ft}</div>`;
