@@ -1510,7 +1510,7 @@ const ITENS=[['Anexo_I','gAnexoPdf'],['Unidades_Geradoras','gUgPdf'],['Formulari
 const FIXOS=['aEng'],PROP=['aRg','aEnd','aArt','aInv','aPla','fFach'],guard={},dono={};
 const db=new Promise((ok,no)=>{try{const r=indexedDB.open('pastaProc',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
 db.catch(()=>{});
-FIXOS.forEach(id=>db.then(d=>{const r=d.transaction('a').objectStore('a').get(id);r.onsuccess=()=>{if(r.result&&!guard[id]){guard[id]=r.result;mostra(id)}}}).catch(()=>{}));
+FIXOS.forEach(id=>db.then(d=>{const r=d.transaction('a').objectStore('a').get(id);r.onsuccess=()=>{if(r.result&&!guard[id])r.result.arrayBuffer().then(b=>{guard[id]=new File([b],r.result.name,{type:r.result.type});mostra(id)}).catch(()=>{})}}).catch(()=>{}));
 function mostra(id){let h=$(id).nextElementSibling;if(!h||!h.dataset.sv){h=document.createElement('div');h.className='hint';h.dataset.sv=1;$(id).after(h)}h.textContent='Anexado: '+guard[id].name}
 // ---- arquivos guardados neste aparelho (IndexedDB); fotos são reduzidas antes de guardar
 const loja=m=>db.then(d=>d.transaction('a',m).objectStore('a'));
@@ -1519,17 +1519,20 @@ async function reduz(f){if(!/^image\//.test(f.type))return f;
  try{const im=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.75));return b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+const copia=async f=>new File([await f.arrayBuffer()],f.name,{type:f.type});
+const estado=(id,ok)=>{const h=$(id).nextElementSibling;if(h&&h.dataset.sv)h.textContent=h.textContent.replace(/ [✓⚠].*$/,'')+(ok?' ✓ guardado neste aparelho':' ⚠ ainda não guardado: salve a proposta')};
 function poe(id,f){guard[id]=f;dono[id]=$('cli').value;try{const t=new DataTransfer();t.items.add(f);$(id).files=t.files}catch(e){}mostra(id);$(id).nextElementSibling.textContent+=' ('+Math.ceil(f.size/1024)+' KB)'}
-[...FIXOS,...PROP].forEach(id=>$(id).addEventListener('change',async()=>{const o=$(id).files[0];if(!o)return;const de=CUR,f=await reduz(o);if(CUR!==de)return;poe(id,f);
- if(FIXOS.includes(id))grava(id,f);else if(CUR)grava(CUR+':'+id,f)}));
+[...FIXOS,...PROP].forEach(id=>$(id).addEventListener('change',async()=>{const o=$(id).files[0];if(!o)return;const de=CUR;let f;try{f=await copia(await reduz(o))}catch(e){alert('Não consegui ler o arquivo. Baixe-o para o aparelho e anexe de novo.');$(id).value='';return}if(CUR!==de)return;poe(id,f);
+ const k=FIXOS.includes(id)?id:CUR&&CUR+':'+id;if(k){await grava(k,f);estado(id,true)}else estado(id,false)}));
 let atual=CUR,salvando=false;
 function limpa(){PROP.forEach(id=>{delete guard[id];delete dono[id];$(id).value='';const h=$(id).nextElementSibling;if(h&&h.dataset.sv)h.textContent=''})}
-function carrega(c){PROP.forEach(id=>loja('readonly').then(s=>{const r=s.get(c+':'+id);r.onsuccess=()=>{if(r.result&&CUR===c)poe(id,r.result)}}).catch(()=>{}))}
+function carrega(c){PROP.forEach(id=>loja('readonly').then(s=>{const r=s.get(c+':'+id);r.onsuccess=()=>{if(r.result)copia(r.result).then(f=>{if(CUR===c){poe(id,f);estado(id,true)}}).catch(()=>{$('zipAv').textContent='Um anexo salvo não pôde ser lido. Anexe o arquivo de novo.'})}}).catch(()=>{}))}
 const antes=orcRender;orcRender=function(){antes();if(CUR!==atual){atual=CUR;if(!salvando){limpa();if(CUR)carrega(CUR)}}};
 const salvaOrig=$('orcSalvar').onclick;$('orcSalvar').onclick=e=>{salvando=true;try{salvaOrig(e)}finally{salvando=false}
- if(CUR)PROP.forEach(id=>{if(guard[id]){dono[id]=$('cli').value;grava(CUR+':'+id,guard[id])}})};
+ if(CUR)PROP.forEach(id=>{if(guard[id]){dono[id]=$('cli').value;grava(CUR+':'+id,guard[id]).then(()=>estado(id,true))}})};
 $('orcLista').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(!r||!e.target.closest('[data-a="ex"]'))return;const c=r.dataset.id;
  if(!orcLer().some(o=>o.id===c))loja('readwrite').then(s=>PROP.forEach(id=>s.delete(c+':'+id))).catch(()=>{})});
+{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='display:block;width:100%;margin:12px 0 0';b.textContent='Salvar proposta e anexos';b.onclick=()=>{$('orcSalvar').onclick();$('zipAv').textContent=CUR?'Proposta e anexos guardados neste aparelho.':'Não foi possível salvar.'};$('pasta').after(b)}
 // botão: apaga do aparelho só os arquivos desta proposta (usar depois da aprovação na concessionária)
 {const b=document.createElement('button');b.type='button';b.id='aDel';b.className='btn sec';b.style.cssText='display:block;width:100%;margin:12px 0;color:#b3261e';b.textContent='Excluir arquivos desta proposta';$('pasta').after(b);
 b.onclick=async()=>{const c=CUR;if(!c&&!PROP.some(id=>guard[id])){alert('Abra a proposta que deseja limpar.');return}
@@ -1553,7 +1556,8 @@ async function baixar(lista,zip){if(ocupado)return;
  if(lista.some(i=>ITENS[i][1][0]==='g')&&(!ULT||!ULT.n||!ULT.inv)){alert('Faça o orçamento antes (consumo, cidade e inversor).');return}
  ocupado=true;const ok=[],falta=[];$('zipAv').textContent='Preparando…';
  try{for(const i of lista){let r;try{r=await pegar(i)}catch(e){}r?ok.push(r):falta.push(ITENS[i][0].replace(/_/g,' '))}
-  if(ok.length){if(!zip)salvar(ok[0].blob,ok[0].nome);else{const fs=[];for(const x of ok)fs.push({name:x.nome,data:new Uint8Array(await x.blob.arrayBuffer())});
+  if(ok.length){if(!zip)salvar(ok[0].blob,ok[0].nome);else{const fs=[];for(const x of ok){try{fs.push({name:x.nome,data:new Uint8Array(await x.blob.arrayBuffer())})}catch(e){falta.push(x.nome+' (anexe de novo)')}}
+   
    salvar(new Blob([zipWrite(fs)],{type:'application/zip'}),'Processo_'+($('cli').value.replace(/[^A-Za-z0-9]+/g,'_')||'cliente')+'.zip')}}
   $('zipAv').textContent=falta.length?'Ficou de fora: '+falta.join(', ')+'.':'Pronto.'}
  catch(e){$('zipAv').textContent='Não consegui montar a pasta ('+e.message+').'}
