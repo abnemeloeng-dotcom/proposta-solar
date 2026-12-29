@@ -1392,7 +1392,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const orcLer=()=>{try{return JSON.parse(localStorage.getItem(ORCK))||[]}catch(e){return[]}};
 const orcGrava=a=>{
  const anteriores=orcLer(),idsNovos=a.filter(o=>!anteriores.some(x=>x.id===o.id)).length;
- if(!USER){
+ if(!USER&&!ADM){
   let usados=0;try{usados=+(localStorage.getItem('solartrialused')||0)}catch(e){}
   if(usados+idsNovos>2){
    LOGIN_FORCED=true;
@@ -1458,11 +1458,14 @@ const errMsg=e=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/
 async function fbInit(){if(FB)return FB;if(!fbOK())throw new Error('Abra o app pelo endereço https para usar login e sincronização.');
  const B='https://www.gstatic.com/firebasejs/'+FBV+'/',[a,au,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]),app=a.initializeApp(FB_CFG);
  FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
+ au.setPersistence(FB.auth,au.browserLocalPersistence).catch(()=>{});
  au.onAuthStateChanged(FB.auth,u=>{USER=u;const adm=ehAdmin();if(adm!==ADM){ADM=adm;aplicaPapel()}try{localStorage.setItem('solaradmin',adm?'1':'0')}catch(e){}uiSync();if(u)aoLogar()});return FB}
 const bar=document.createElement('div');bar.id='orcSync';bar.className='noprint';bar.style.cssText='padding:8px 14px;font-size:.82rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#edf4fc;border-bottom:1px solid #d8e3f0';
 const login=document.createElement('div');login.className='card noprint';login.id='orcLoginCard';login.style.display='none';
 login.innerHTML='<h3 id="orcLogTit">Acesso ao sistema</h3><p class="hint">Entre com seu e-mail e senha para acessar o orçamento. Nenhum dado do aplicativo será salvo antes do login.</p><div class="grid"><div class="full" id="orcNmBox" style="display:none"><label>Seu nome</label><input id="orcNm" autocomplete="name"></div><div class="full"><label>E-mail</label><input id="orcEm" type="email" autocomplete="username"></div><div class="full"><label>Senha</label><input id="orcPw" type="password" autocomplete="current-password"></div></div><p><button class="btn" id="orcLogBtn" type="button">Entrar</button> <button class="btn sec" id="orcModo" type="button">Não tenho conta</button></p><div class="hint" id="orcLogErr" style="color:#b3261e"></div>';
 document.querySelector('nav').after(bar);bar.after(login);
+try{$('orcEm').value=localStorage.getItem('solaremail')||''}catch(e){}
+login.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('orcLogBtn').click()});
 const eqC=document.createElement('div');eqC.className='card noprint';eqC.style.display='none';eqC.innerHTML='<h3>Orçamentos da equipe</h3><p><button class="btn sec" id="orcEqAtu" type="button">Atualizar lista</button></p><div id="orcEqLista"></div>';$('calc').appendChild(eqC);
 const coC=document.createElement('div');coC.className='card noprint';coC.style.display='none';coC.innerHTML='<h3>Equipe e sincronização</h3><h4 style="margin:6px 0">Solicitações de acesso</h4><div id="orcSolLista"></div><p class="hint">O colaborador cria a própria conta pelo link do app e o pedido aparece acima. Você também pode autorizar um e-mail manualmente:</p><div class="grid"><div class="full"><label>E-mail do colaborador</label><input id="orcCoEm" type="email"></div><div class="full"><label>Nome</label><input id="orcCoNm"></div></div><p><button class="btn" id="orcCoAdd" type="button">Autorizar colaborador</button></p><div id="orcCoLista"></div><p><button class="btn" id="orcPub" type="button">Publicar configuração para a equipe</button></p><div class="hint" id="orcPubSt"></div>';$('cat').appendChild(coC);
 function uiSync(msg){const on=navigator.onLine,n=pend().length;
@@ -1474,7 +1477,7 @@ bar.onclick=async e=>{const id=e.target.id;if(id==='orcEntrar'){login.style.disp
 $('orcModo').onclick=()=>{CRIAR=!CRIAR;$('orcNmBox').style.display=CRIAR?'':'none';$('orcLogTit').textContent=CRIAR?'Criar conta':'Entrar';$('orcLogBtn').textContent=CRIAR?'Criar conta':'Entrar';$('orcModo').textContent=CRIAR?'Já tenho conta':'Não tenho conta';$('orcLogErr').textContent=''};
 $('orcLogBtn').onclick=async()=>{$('orcLogErr').textContent='';const em=$('orcEm').value.trim(),pw=$('orcPw').value;try{await fbInit();
  if(CRIAR){const nm=$('orcNm').value.trim();if(!nm){$('orcLogErr').textContent='Informe seu nome.';return}await FB.au.createUserWithEmailAndPassword(FB.auth,em,pw);localStorage.setItem('solarnome',nm)}
- else await FB.au.signInWithEmailAndPassword(FB.auth,em,pw);$('orcPw').value='';LOGIN_FORCED=false;login.style.display='none';orcRender()}catch(e){$('orcLogErr').textContent=errMsg(e)}};
+ else await FB.au.signInWithEmailAndPassword(FB.auth,em,pw);$('orcPw').value='';try{localStorage.setItem('solaremail',em)}catch(e){}LOGIN_FORCED=false;login.style.display='none';orcRender()}catch(e){$('orcLogErr').textContent=errMsg(e)}};
 async function pedirAcesso(){await fbInit();await FB.fs.setDoc(FB.fs.doc(FB.db,'solicitacoes',USER.email.toLowerCase()),{nome:localStorage.getItem('solarnome')||'',uid:USER.uid,ts:Date.now()})}
 async function baixarConfig(){const{fs,db}=FB,sn=await fs.getDoc(fs.doc(db,'config','geral'));if(!sn.exists())return;const d=sn.data();
  if(d.ts>(+localStorage.getItem('solarcfgts')||0)){const j=JSON.parse(d.json);if(!j.p||!j.cfg)return;D=j;fix();save();localStorage.setItem('solarcolab','1');localStorage.setItem('solarcfgts',String(d.ts));location.reload()}}
@@ -1504,13 +1507,36 @@ uiSync();if(fbOK()){fbInit().catch(e=>uiSync('Não foi possível validar o login
 (()=>{
 const ITENS=[['Anexo_I','gAnexoPdf'],['Unidades_Geradoras','gUgPdf'],['Formulario_ANEEL','gAnPdf'],['Lista_de_Rateio','gRatPdf'],['Memorial_Descritivo','gMemPdf'],['Diagramas','gDiagPdf'],
  ['RG_CPF_Cliente','aRg'],['Comprovante_Endereco','aEnd'],['Documento_Engenheiro','aEng'],['ART','aArt'],['Datasheet_Inversor','aInv'],['Datasheet_Placas','aPla']];
-const FIXOS=['aEng','aArt','aInv','aPla'],guard={},dono={};
+const FIXOS=['aEng'],PROP=['aRg','aEnd','aArt','aInv','aPla','fFach'],guard={},dono={};
 const db=new Promise((ok,no)=>{try{const r=indexedDB.open('pastaProc',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
 db.catch(()=>{});
 FIXOS.forEach(id=>db.then(d=>{const r=d.transaction('a').objectStore('a').get(id);r.onsuccess=()=>{if(r.result&&!guard[id]){guard[id]=r.result;mostra(id)}}}).catch(()=>{}));
 function mostra(id){let h=$(id).nextElementSibling;if(!h||!h.dataset.sv){h=document.createElement('div');h.className='hint';h.dataset.sv=1;$(id).after(h)}h.textContent='Anexado: '+guard[id].name}
-ITENS.filter(x=>x[1][0]==='a').forEach(([,id])=>$(id).addEventListener('change',()=>{const f=$(id).files[0];if(!f)return;guard[id]=f;dono[id]=$('cli').value;mostra(id);
- if(FIXOS.includes(id))db.then(d=>d.transaction('a','readwrite').objectStore('a').put(f,id)).catch(()=>{})}));
+// ---- arquivos guardados neste aparelho (IndexedDB); fotos são reduzidas antes de guardar
+const loja=m=>db.then(d=>d.transaction('a',m).objectStore('a'));
+const grava=(k,f)=>loja('readwrite').then(s=>s.put(f,k)).catch(()=>alert('Não consegui guardar o arquivo neste aparelho.'));
+async function reduz(f){if(!/^image\//.test(f.type))return f;
+ try{const im=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.75));return b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+function poe(id,f){guard[id]=f;dono[id]=$('cli').value;try{const t=new DataTransfer();t.items.add(f);$(id).files=t.files}catch(e){}mostra(id);$(id).nextElementSibling.textContent+=' ('+Math.ceil(f.size/1024)+' KB)'}
+[...FIXOS,...PROP].forEach(id=>$(id).addEventListener('change',async()=>{const o=$(id).files[0];if(!o)return;const de=CUR,f=await reduz(o);if(CUR!==de)return;poe(id,f);
+ if(FIXOS.includes(id))grava(id,f);else if(CUR)grava(CUR+':'+id,f)}));
+let atual=CUR,salvando=false;
+function limpa(){PROP.forEach(id=>{delete guard[id];delete dono[id];$(id).value='';const h=$(id).nextElementSibling;if(h&&h.dataset.sv)h.textContent=''})}
+function carrega(c){PROP.forEach(id=>loja('readonly').then(s=>{const r=s.get(c+':'+id);r.onsuccess=()=>{if(r.result&&CUR===c)poe(id,r.result)}}).catch(()=>{}))}
+const antes=orcRender;orcRender=function(){antes();if(CUR!==atual){atual=CUR;if(!salvando){limpa();if(CUR)carrega(CUR)}}};
+const salvaOrig=$('orcSalvar').onclick;$('orcSalvar').onclick=e=>{salvando=true;try{salvaOrig(e)}finally{salvando=false}
+ if(CUR)PROP.forEach(id=>{if(guard[id]){dono[id]=$('cli').value;grava(CUR+':'+id,guard[id])}})};
+$('orcLista').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(!r||!e.target.closest('[data-a="ex"]'))return;const c=r.dataset.id;
+ if(!orcLer().some(o=>o.id===c))loja('readwrite').then(s=>PROP.forEach(id=>s.delete(c+':'+id))).catch(()=>{})});
+// botão: apaga do aparelho só os arquivos desta proposta (usar depois da aprovação na concessionária)
+{const b=document.createElement('button');b.type='button';b.id='aDel';b.className='btn sec';b.style.cssText='display:block;width:100%;margin:12px 0;color:#b3261e';b.textContent='Excluir arquivos desta proposta';$('pasta').after(b);
+b.onclick=async()=>{const c=CUR;if(!c&&!PROP.some(id=>guard[id])){alert('Abra a proposta que deseja limpar.');return}
+ if(!confirm('Excluir do aparelho os anexos de "'+($('cli').value||'Sem nome')+'" (RG/CPF, comprovante, ART, datasheets e fachada)? A proposta continua salva.'))return;
+ try{if(c){const st=await loja('readwrite');PROP.forEach(id=>st.delete(c+':'+id))}limpa();$('zipAv').textContent='Arquivos excluídos deste aparelho.'}catch(e){alert('Não foi possível excluir os arquivos.')}}}
+loja('readwrite').then(s=>{s.delete('aInv');s.delete('aPla');s.delete('aArt')}).catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 // roda o botão original e guarda o arquivo em vez de baixar
 async function gerar(btn){const urls=new Map(),cria=URL.createObjectURL,clica=HTMLAnchorElement.prototype.click;let saida;
  URL.createObjectURL=b=>{const u=cria.call(URL,b);urls.set(u,b);return u};
