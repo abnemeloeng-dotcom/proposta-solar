@@ -864,7 +864,7 @@ async function memHtml(V,fotos){
   return`<div style="position:relative;height:${h*k+10}px">${g.map(i=>`<img src="${i.u}" style="position:absolute;left:${(W-w*k)/2+(i.x1-x)*k}px;top:${(i.y1-y)*k}px;width:${(i.x2-i.x1)*k}px;height:${(i.y2-i.y1)*k}px;object-fit:${i.foto?'contain':'fill'}">`).join('')}</div>`};
  const linha=(cells,ws,o={})=>`<div style="display:flex;border-left:1px solid #000;${o.topo?'border-top:1px solid #000;':''}">${cells.map((c,i)=>`<div style="width:${ws[i]}px;box-sizing:border-box;border-right:1px solid #000;border-bottom:1px solid #000;padding:2px 3px;font-size:${o.f||12}px;line-height:1.3;overflow-wrap:anywhere;text-align:${o.esq===i?'left':'center'};${o.head?'font-weight:700;background:#d9d9d9;':''}">${esc(c)}</div>`).join('')}</div>`;
  const tabela=(out,rows,cols,ws,nHead=1,o={})=>{const get=r=>cols.map(c=>L[c+r]||''),body=rows.filter(r=>get(r).some(Boolean)),head=body.slice(0,nHead).map((r,i)=>linha(get(r),ws,{...o,head:1,topo:!i,esq:-1})).join('');
-  out.push(bl(head,{keep:1}));body.slice(nHead).forEach(r=>out.push(bl(linha(get(r),ws,o),{head})));out.push(bl('<div style="height:10px"></div>'))};
+  out.push(bl(head,{keep:1}));const d2=(c,i)=>(o.dec||[]).includes(i)&&/^-?\d+(,\d+)?$/.test(c)?Number(c.replace(',','.')).toFixed(2).replace('.',','):c;body.slice(nHead).forEach(r=>out.push(bl(linha(get(r).map(d2),ws,o),{head})));out.push(bl('<div style="height:10px"></div>'))};
  const seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),toc=[],B=[];
  const flow=(a,b)=>{for(let r=a;r<=b;r++){let c=R[r];if(!c)continue;
   if(/^\d{1,2}$/.test(c[0])&&c[1]&&c.length===2){toc.push([c[0]+'.',c[1],B.length]);B.push(bl(p(c[0]+'. '+c[1],'font-weight:700;text-align:left;padding-top:8px'),{keep:1}));continue}
@@ -875,8 +875,8 @@ async function memHtml(V,fotos){
   c.join(' ').split(/\n+/).filter(t=>t.trim()&&t.trim()!=='.').forEach(t=>B.push(bl(/^\s*[•*]/.test(t)?p(t.replace(/^\s*[•*]\s*/,'• '),'padding-left:28px;text-align:left'):p(t.trim()))))}};
  const figura=(a,b,m,h)=>{const f=fig(a,b,m,h);if(f)B.push(bl(f,{keep:1}))};
  flow(209,267);flow(270,283);figura(284,303);flow(304,313);
- tabela(B,seq(314,325),['B','C','G','H','I','K','L','N','O','P','R'],[32,143,45,45,48,34,48,48,48,54,60],2,{f:10,esq:1});
- flow(332,335);tabela(B,seq(336,350),['H','I'],[150,170].map(x=>x*W/320),1);
+ tabela(B,seq(314,325),['B','C','G','H','I','K','L','N','O','P','R'],[30,115,42,46,60,34,50,46,48,68,66],2,{f:10,esq:1,dec:[4,5,6,9,10]});
+ flow(332,335);tabela(B,seq(336,350),['H','I'],[150,170].map(x=>x*W/320),1,{dec:[1]});
  flow(353,437);figura(412,440);flow(438,438);figura(441,472);flow(473,499);flow(500,500);
  {const v=Array.from({length:12},(_,i)=>+V['I'+(337+i)]||0),mx=Math.max(...v,1);B.push(bl(`<svg viewBox="0 0 480 260" width="${W}" height="${W*260/480}"><text x="240" y="16" text-anchor="middle" font-size="14">Geração Mensal do Sistema (kWh)</text>${v.map((q,i)=>`<rect x="${i*40+6}" y="${235-q/mx*195}" width="28" height="${q/mx*195}" fill="#4472c4"/><text x="${i*40+20}" y="${230-q/mx*195}" text-anchor="middle" font-size="9">${Math.round(q)}</text><text x="${i*40+20}" y="250" text-anchor="middle" font-size="10">${'JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ'.split(' ')[i]}</text>`).join('')}</svg>`,{keep:1}))}
  flow(521,532);flow(533,533);tabela(B,seq(535,548),['D','J'],[360,245],0,{esq:0});
@@ -892,8 +892,8 @@ async function memHtml(V,fotos){
   if(y&&y+Math.min(need,MAX)>MAX){pags.push(b.head||'');y=b.head?alt(b.head):0}pos[i]=pags.length+3;pags[pags.length-1]+=b.h;y+=h});
  box.remove();
  const pag=(h,n)=>`<div class="mpg" style="position:relative;width:794px;height:1123px;font:14px/1.5 Arial;color:#000"><div style="position:absolute;left:113px;top:94px;width:${W}px">${h}</div>${n?`<div style="position:absolute;right:76px;top:1070px;font-size:13px">${n}</div>`:''}</div>`;
- const capa=seq(2,56).flatMap(r=>R[r]||[]).filter(t=>t.length>2);
- const cp=capa.map((t,i)=>cen(t,`font-weight:700;font-size:${i?14:17}px;padding-bottom:${i<2?90:12}px`)).join('');
+ const grupo=(a,b,top,css='')=>`<div style="position:absolute;left:0;width:${W}px;top:${top}px">${seq(a,b).flatMap(r=>R[r]||[]).filter(t=>t.length>2).map(t=>cen(t,'font-weight:700;padding-bottom:4px;'+css)).join('')}</div>`;
+ const cp=grupo(2,8,0,'font-size:18px')+grupo(9,20,170)+grupo(21,32,390)+grupo(33,45,610)+grupo(46,56,880,'font-size:13px');
  const sig=cen('LISTA DE SIGLAS E ABREVIATURAS','font-weight:700;padding-bottom:14px')+seq(59,138).map(r=>R[r]?p(R[r].join(' '),'font-size:12.5px;line-height:1.35;padding:0 0 3px;text-align:left'):'').join('');
  const sum=cen('SUMÁRIO','font-weight:700;padding-bottom:14px')+toc.map(([n,t,i,sub])=>{const txt=n+' '+t.replace(/\.{3,}.*$/,''),ind=sub?24:0,sz=12,dot=pdfHw('.',0)*sz,pn=String(pos[i]),k=Math.max(0,Math.floor((W-ind-30-pdfHw(txt,0)*sz)/dot)-3);
   return`<div style="display:flex;justify-content:space-between;font-size:12px;line-height:1.9;padding-left:${ind}px;white-space:nowrap"><span>${esc(txt)} ${'.'.repeat(k)}</span><span>${pn}</span></div>`}).join('');
@@ -1536,7 +1536,7 @@ uiSync();if(fbOK()){fbInit().catch(e=>uiSync('Não foi possível validar o login
 (()=>{
 const ITENS=[['Anexo_I','gAnexoPdf'],['Unidades_Geradoras','gUgPdf'],['Formulario_ANEEL','gAnPdf'],['Lista_de_Rateio','gRatPdf'],['Memorial_Descritivo','gMemPdf'],['Diagramas','gDiagPdf'],
  ['RG_CPF_Cliente','aRg'],['Comprovante_Endereco','aEnd'],['Documento_Engenheiro','aEng'],['ART','aArt'],['Datasheet_Inversor','aInv'],['Datasheet_Placas','aPla']];
-const FIXOS=['aEng'],PROP=['aRg','aEnd','aArt','aInv','aPla','fFach'],guard={},dono={};
+const FIXOS=['aEng'],PROP=['aRg','aEnd','aArt','aInv','aPla','fFach','fMed'],guard={},dono={};
 const db=new Promise((ok,no)=>{try{const r=indexedDB.open('pastaProc',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});
 db.catch(()=>{});
 FIXOS.forEach(id=>db.then(d=>{const r=d.transaction('a').objectStore('a').get(id);r.onsuccess=()=>{if(r.result&&!guard[id])r.result.arrayBuffer().then(b=>{guard[id]=new File([b],r.result.name,{type:r.result.type});mostra(id)}).catch(()=>{})}}).catch(()=>{}));
@@ -1565,7 +1565,7 @@ $('orcLista').addEventListener('click',e=>{const r=e.target.closest('[data-id]')
 // botão: apaga do aparelho só os arquivos desta proposta (usar depois da aprovação na concessionária)
 {const b=document.createElement('button');b.type='button';b.id='aDel';b.className='btn sec';b.style.cssText='display:block;width:100%;margin:12px 0;color:#b3261e';b.textContent='Excluir arquivos desta proposta';$('pasta').after(b);
 b.onclick=async()=>{const c=CUR;if(!c&&!PROP.some(id=>guard[id])){alert('Abra a proposta que deseja limpar.');return}
- if(!confirm('Excluir do aparelho os anexos de "'+($('cli').value||'Sem nome')+'" (RG/CPF, comprovante, ART, datasheets e fachada)? A proposta continua salva.'))return;
+ if(!confirm('Excluir do aparelho os anexos de "'+($('cli').value||'Sem nome')+'" (RG/CPF, comprovante, ART, datasheets e fotos)? A proposta continua salva.'))return;
  try{if(c){const st=await loja('readwrite');PROP.forEach(id=>st.delete(c+':'+id))}limpa();$('zipAv').textContent='Arquivos excluídos deste aparelho.'}catch(e){alert('Não foi possível excluir os arquivos.')}}}
 loja('readwrite').then(s=>{s.delete('aInv');s.delete('aPla');s.delete('aArt')}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
